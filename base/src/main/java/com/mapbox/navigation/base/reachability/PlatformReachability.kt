@@ -8,6 +8,7 @@ import com.mapbox.common.ReachabilityChanged
 import com.mapbox.common.ReachabilityFactory
 import com.mapbox.common.ReachabilityInterface
 import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Interacts directly with the platform's reachability API to monitor network status.
@@ -24,7 +25,7 @@ class PlatformReachability(
     private val reachability: ReachabilityInterface,
 ) {
 
-    private var listeners: MutableMap<PlatformReachabilityChanged, Long> = mutableMapOf()
+    private val listeners: MutableMap<PlatformReachabilityChanged, Long> = ConcurrentHashMap()
 
     private val reachabilityChangedListener = ReachabilityChanged { status ->
         listeners.forEach { it.key.onChanged(toLocalNetworkStatus(status)) }
