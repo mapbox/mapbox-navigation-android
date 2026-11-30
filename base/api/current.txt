@@ -1233,6 +1233,7 @@ package com.mapbox.navigation.base.reachability {
 
   @com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI public final class SharedReachability {
     ctor public SharedReachability();
+    method public void destroy();
     method public kotlinx.coroutines.flow.StateFlow<com.mapbox.navigation.base.reachability.NetworkStatus> getNetworkStatus();
     method public kotlinx.coroutines.flow.StateFlow<java.lang.Boolean> isReachable();
     property public final kotlinx.coroutines.flow.StateFlow<java.lang.Boolean> isReachable;

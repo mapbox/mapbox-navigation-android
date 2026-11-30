@@ -1,24 +1,22 @@
 package com.mapbox.navigation.base.reachability
 
-import com.mapbox.common.dispatchers.SdkDispatchers
 import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
 import com.mapbox.navigation.utils.internal.logI
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
- * This class is responsible for managing the lifecycle of the [PlatformReachability] instance.
- * It will start and stop the reachability instance based on the number of subscribers to the
- * [networkStatus] and [isReachable] properties.
+ * Exposes the platform network status as [networkStatus] and [isReachable].
+ * It listens to the platform reachability from creation until [destroy] is called.
  *
  * This class can be used as a singleton or as a property of a class.
  */
 @ExperimentalPreviewMapboxNavigationAPI
-class SharedReachability {
+class SharedReachability internal constructor(
+    private val reachability: PlatformReachability,
+) {
+
+    constructor() : this(PlatformReachability.create(null))
 
     private val _networkStatus = MutableStateFlow<NetworkStatus>(NetworkStatus.NotReachable)
 
@@ -34,9 +32,6 @@ class SharedReachability {
      */
     val isReachable = _isReachable.asStateFlow()
 
-    private val reachability: PlatformReachability = PlatformReachability.create(null)
-    private val scope = CoroutineScope(SupervisorJob() + SdkDispatchers.IO)
-
     private val reachabilityChangedListener = PlatformReachabilityChanged { status ->
         onReachabilityUpdate(status)
     }
@@ -44,12 +39,17 @@ class SharedReachability {
     init {
         onReachabilityUpdate(reachability.currentNetworkStatus())
         reachability.addListener(reachabilityChangedListener)
-        scope.launch {
-            suspendCancellableCoroutine { continuation ->
-                continuation.invokeOnCancellation {
-                    reachability.removeListener(reachabilityChangedListener)
-                }
-            }
+    }
+
+    /**
+     * Stops listening to the platform reachability. After this call [networkStatus] and
+     * [isReachable] keep their last values and are no longer updated.
+     * Call it from the code that created the instance, once no component uses it anymore.
+     * Calling it more than once has no effect.
+     */
+    fun destroy() {
+        if (reachability.removeListener(reachabilityChangedListener)) {
+            logI(TAG) { "destroy: $this" }
         }
     }
 
