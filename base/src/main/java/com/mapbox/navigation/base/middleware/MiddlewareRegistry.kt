@@ -43,6 +43,13 @@ open class MiddlewareRegistry<Context : MiddlewareContext> : CoroutineMiddleware
     private val _contexts = mutableMapOf<Middleware<*>, Any>()
 
     /**
+     * The current context together with an attach counter. Unlike [middlewareContextFlow], it
+     * emits on every [onAttached], even with an equal context: attaching again cancels the
+     * previous [mainScope], so [repeatOnAttached] has to relaunch its block.
+     */
+    private val attachment = MutableStateFlow(Attachment<Context>(id = 0, context = null))
+
+    /**
      * A flow representing the current set of registered middleware instances.
      */
     val middlewares: StateFlow<Set<Middleware<*>>> = _middlewares.asStateFlow()
@@ -55,6 +62,7 @@ open class MiddlewareRegistry<Context : MiddlewareContext> : CoroutineMiddleware
     @Suppress("UNCHECKED_CAST")
     override fun onAttached(middlewareContext: Context) {
         super.onAttached(middlewareContext)
+        attachment.update { Attachment(id = it.id + 1, context = middlewareContext) }
         _middlewares.value.forEach { middleware ->
             val context: Context = _factories[middleware]
                 ?.let { it as MiddlewareContextFactory<Context, *> }
@@ -74,6 +82,7 @@ open class MiddlewareRegistry<Context : MiddlewareContext> : CoroutineMiddleware
     @Suppress("UNCHECKED_CAST")
     override fun onDetached(middlewareContext: Context) {
         super.onDetached(middlewareContext)
+        attachment.update { it.copy(context = null) }
         _middlewares.value.reversed().forEach { middleware ->
             val context: Context = _contexts.remove(middleware)
                 ?.let { (it as Context) }
@@ -88,16 +97,19 @@ open class MiddlewareRegistry<Context : MiddlewareContext> : CoroutineMiddleware
     fun context(): Flow<Context?> = middlewareContextFlow
 
     /**
-     * Executes a suspending block whenever the registry is attached
+     * Executes a suspending block whenever the registry is attached. The block is relaunched on
+     * every attach, including an attach while already attached, and cancelled on detach. It can
+     * be called before the first attach.
      *
      * @param block The block to execute within the attached context
      */
     suspend fun repeatOnAttached(block: suspend Context.() -> Unit) {
         var currentContextJob: Job? = null
-        context().collectLatest { currentContext ->
+        attachment.collectLatest { (_, currentContext) ->
             currentContextJob?.cancel()
-            currentContextJob = mainScope.launch {
-                currentContext?.let { it.block() }
+            // mainScope exists only once attached, so launch nothing while detached
+            currentContextJob = currentContext?.let { context ->
+                mainScope.launch { context.block() }
             }
         }
     }
@@ -249,3 +261,9 @@ open class MiddlewareRegistry<Context : MiddlewareContext> : CoroutineMiddleware
         private const val TAG = "MiddlewareRegistry"
     }
 }
+
+@OptIn(ExperimentalPreviewMapboxNavigationAPI::class)
+private data class Attachment<C : MiddlewareContext>(
+    val id: Int,
+    val context: C?,
+)
