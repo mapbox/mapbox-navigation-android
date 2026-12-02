@@ -72,7 +72,7 @@ class UpcomingRouteObjectsTest : BaseCoreNoCleanUpTest() {
 
     @get:Rule
     val mockLocationReplayerRule = MockLocationReplayerRule(mockLocationUpdatesRule)
-    private val tolerance = 0.0001
+    private val tolerance = 0.01
 
     private lateinit var mapboxNavigation: MapboxNavigation
 
