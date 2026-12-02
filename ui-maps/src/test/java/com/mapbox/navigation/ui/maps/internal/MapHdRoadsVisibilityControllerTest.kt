@@ -147,6 +147,50 @@ class MapHdRoadsVisibilityControllerTest {
     }
 
     @Test
+    fun `start while subscribed does not subscribe again`() {
+        val mapboxMap = mockk<MapboxMap>(relaxed = true) {
+            every { isValid() } returns true
+            every { style } returns null
+        }
+        val controller = MapHdRoadsVisibilityController(mapboxMap)
+
+        controller.start()
+
+        verify(exactly = 1) { mapboxMap.subscribeStyleLoaded(any()) }
+    }
+
+    @Test
+    fun `start after destroy subscribes again and handles the loaded style`() {
+        val mapboxMap = givenHdCapableMap(currentlyVisible = true)
+        val controller = MapHdRoadsVisibilityController(mapboxMap)
+        controller.onDestroy()
+        every { mapboxMap.style } returns mockk(relaxed = true)
+
+        controller.start()
+
+        verify(exactly = 2) { mapboxMap.subscribeStyleLoaded(any()) }
+        verify(exactly = 1) {
+            mapboxMap.setStyleImportConfigProperty(
+                BASEMAP_IMPORT_ID,
+                SHOW_HD_ROADS_CONFIG_KEY,
+                Value.valueOf(false),
+            )
+        }
+    }
+
+    @Test
+    fun `start on a destroyed map does not subscribe again`() {
+        val mapboxMap = givenHdCapableMap(currentlyVisible = true)
+        val controller = MapHdRoadsVisibilityController(mapboxMap)
+        controller.onDestroy()
+        every { mapboxMap.isValid() } returns false
+
+        controller.start()
+
+        verify(exactly = 1) { mapboxMap.subscribeStyleLoaded(any()) }
+    }
+
+    @Test
     fun `does nothing when the HD roads are hidden already`() {
         val mapboxMap = givenHdCapableMap(currentlyVisible = false)
 

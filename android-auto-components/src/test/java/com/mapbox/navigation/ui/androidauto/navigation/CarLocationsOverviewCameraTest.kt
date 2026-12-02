@@ -3,6 +3,7 @@ package com.mapbox.navigation.ui.androidauto.navigation
 import android.content.res.Configuration
 import android.graphics.Rect
 import androidx.car.app.CarContext
+import com.mapbox.common.Cancelable
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
@@ -14,10 +15,13 @@ import com.mapbox.maps.plugin.animation.camera
 import com.mapbox.navigation.core.MapboxNavigation
 import com.mapbox.navigation.ui.androidauto.testing.CarAppTestRule
 import com.mapbox.navigation.ui.androidauto.testing.MapboxRobolectricTestRunner
+import com.mapbox.navigation.ui.maps.camera.NavigationCamera
 import com.mapbox.navigation.ui.maps.camera.data.MapboxNavigationViewportDataSource
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkConstructor
+import io.mockk.runs
 import io.mockk.unmockkConstructor
 import io.mockk.verify
 import org.junit.Assert.assertEquals
@@ -135,6 +139,66 @@ class CarLocationsOverviewCameraTest : MapboxRobolectricTestRunner() {
         }
         camera.onDetached(mapboxCarMapSurface)
         unmockkConstructor(MapboxNavigationViewportDataSource::class)
+    }
+
+    @Test
+    fun `detach releases the map subscriptions of the camera and its data source`() {
+        // The map surface outlives the camera when a screen unregisters it, so whatever the camera
+        // registered on the map must be released on detach.
+        val styleLoadedSubscription = mockk<Cancelable>(relaxed = true)
+        val mapboxMap = mockk<MapboxMap>(relaxed = true) {
+            every { isValid() } returns true
+            every { style } returns null
+            every { subscribeStyleLoaded(any()) } returns styleLoadedSubscription
+        }
+        val aMapSurface = mockk<MapSurface> {
+            every { getMapboxMap() } returns mapboxMap
+            every { camera } returns mockk<CameraAnimationsPlugin>(relaxed = true)
+        }
+        val mapboxCarMapSurface = mockk<MapboxCarMapSurface> {
+            every { mapSurface } returns aMapSurface
+            every { carContext } returns aCarContext(densityDpi = 160)
+        }
+        mockkConstructor(NavigationCamera::class)
+        try {
+            every { anyConstructed<NavigationCamera>().onDestroy() } just runs
+            val camera = CarLocationsOverviewCamera()
+            carAppTestRule.onAttached(mockk(relaxUnitFun = true))
+            camera.onAttached(mapboxCarMapSurface)
+
+            camera.onDetached(mapboxCarMapSurface)
+
+            verify { styleLoadedSubscription.cancel() }
+            verify { anyConstructed<NavigationCamera>().onDestroy() }
+        } finally {
+            unmockkConstructor(NavigationCamera::class)
+        }
+    }
+
+    @Test
+    fun `detaching twice releases the map subscriptions once`() {
+        val styleLoadedSubscription = mockk<Cancelable>(relaxed = true)
+        val mapboxMap = mockk<MapboxMap>(relaxed = true) {
+            every { isValid() } returns true
+            every { style } returns null
+            every { subscribeStyleLoaded(any()) } returns styleLoadedSubscription
+        }
+        val aMapSurface = mockk<MapSurface> {
+            every { getMapboxMap() } returns mapboxMap
+            every { camera } returns mockk<CameraAnimationsPlugin>(relaxed = true)
+        }
+        val mapboxCarMapSurface = mockk<MapboxCarMapSurface> {
+            every { mapSurface } returns aMapSurface
+            every { carContext } returns aCarContext(densityDpi = 160)
+        }
+        val camera = CarLocationsOverviewCamera()
+        carAppTestRule.onAttached(mockk(relaxUnitFun = true))
+        camera.onAttached(mapboxCarMapSurface)
+
+        camera.onDetached(mapboxCarMapSurface)
+        camera.onDetached(mapboxCarMapSurface)
+
+        verify(exactly = 1) { styleLoadedSubscription.cancel() }
     }
 
     private fun aCarContext(densityDpi: Int): CarContext = mockk {

@@ -342,21 +342,52 @@ internal constructor(
         requestNavigationCameraToOverview(overviewStateTransitionOptions, frameTransitionOptions)
     }
 
+    private var isAttachedToViewportDataSource = false
+    private var isDestroyed = false
+
     init {
+        attachToViewportDataSource()
+    }
+
+    /**
+     * Stops listening to the [ViewportDataSource] this camera was created with, so the data source
+     * no longer references this camera, and cancels a running camera transition or frame
+     * animation. Call it once the camera is no longer used, for example together with destroying
+     * the map it drives. This matters most when the map or the data source outlives the camera, e.g.
+     * when a new camera takes over the same map.
+     *
+     * A cancelled transition notifies its [TransitionEndListener] with `isCanceled = true`, and the
+     * camera goes to [NavigationCameraState.IDLE]. After this call the camera no longer moves the
+     * map: a later transition request only notifies its [TransitionEndListener] with
+     * `isCanceled = true`. Don't use the instance anymore.
+     */
+    fun onDestroy() {
+        isDestroyed = true
+        detachFromViewportDataSource()
+        cancelAnimation()
+        setIdleProperties()
+    }
+
+    /**
+     * Starts listening to the [ViewportDataSource] this camera was created with.
+     * Does nothing while already listening, so an observer is never registered twice, and after
+     * [onDestroy], so the data source never references a destroyed camera again.
+     */
+    internal fun attachToViewportDataSource() {
+        if (isDestroyed || isAttachedToViewportDataSource) return
+        isAttachedToViewportDataSource = true
         viewportDataSource.registerUpdateObserver(sourceUpdateObserver)
         (viewportDataSource as? MapboxNavigationViewportDataSource)
             ?.registerOverviewChangeObserver(overviewChangeObserver)
     }
 
-    fun onDestroy() {
-        detachFromViewportDataSource()
-    }
-
     /**
      * Stops listening to the [ViewportDataSource] this camera was created with.
-     *
+     * Does nothing while not listening.
      */
-    private fun detachFromViewportDataSource() {
+    internal fun detachFromViewportDataSource() {
+        if (!isAttachedToViewportDataSource) return
+        isAttachedToViewportDataSource = false
         viewportDataSource.unregisterUpdateObserver(sourceUpdateObserver)
         (viewportDataSource as? MapboxNavigationViewportDataSource)
             ?.unregisterOverviewChangeObserver(overviewChangeObserver)
@@ -639,7 +670,8 @@ internal constructor(
     }
 
     private fun updateFrame(viewportData: ViewportData, instant: Boolean) {
-        if (!isMapValid()) return
+        // A transition cancelled by onDestroy ends with a frame update: it must not move the map.
+        if (isDestroyed || !isMapValid()) return
         val transitionOptions = if (instant) {
             INSTANT_FRAME_TRANSITION_OPT
         } else {
@@ -784,6 +816,14 @@ internal constructor(
         instant: Boolean,
         transitionEndListener: TransitionEndListener? = null,
     ) {
+        // Every transition request and frame update ends here. A destroyed camera must not move
+        // the map, also when a TransitionEndListener notified of the cancellation in onDestroy
+        // requests a new transition.
+        if (isDestroyed) {
+            logW("NavigationCamera is destroyed, the camera transition is ignored", LOG_CATEGORY)
+            transitionEndListener?.onTransitionEnd(isCanceled = true)
+            return
+        }
         cancelAnimation()
         if (transitionEndListener != null) {
             transitionEndListeners.add(transitionEndListener)

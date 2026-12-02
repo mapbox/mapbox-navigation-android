@@ -362,6 +362,8 @@ class MapboxNavigationViewportDataSource private constructor(
     private val mapSizeReadyCallbackHelper = MapSizeInitializedCallbackHelper(mapboxMap)
     private var mapsSizeReadyCancellable: Cancelable? = null
     private var isMapSizeReadyCallbackPending = false
+    private var isDestroyed = false
+    private var isEvaluateAfterDestroyLogged = false
 
     /**
      * Returns the frames the camera should move to.
@@ -408,6 +410,14 @@ class MapboxNavigationViewportDataSource private constructor(
      * @see [getViewportData]
      */
     fun evaluate() {
+        if (isDestroyed) {
+            // logged once: a caller left running may evaluate on every location update
+            if (!isEvaluateAfterDestroyLogged) {
+                isEvaluateAfterDestroyLogged = true
+                logW("evaluate() is ignored after onDestroy()", LOG_CATEGORY)
+            }
+            return
+        }
         if (isMapSizeReadyCallbackPending) {
             return
         }
@@ -603,11 +613,25 @@ class MapboxNavigationViewportDataSource private constructor(
      * associated [MapboxMap]'s size becomes ready; if that never happens, the callback (and
      * everything it references, including this data source) would otherwise never be released.
      * Call this once this instance is no longer going to be used, typically alongside the
-     * owning [MapboxMap]/`MapView` being destroyed.
+     * owning [MapboxMap]/`MapView` being destroyed. After this call [evaluate] does nothing, so
+     * the data source no longer registers callbacks on the map and the camera driven by it stops
+     * moving. The instance can't be reused: create a new data source (and camera) instead.
      */
     fun onDestroy() {
+        isDestroyed = true
         cancelPendingMapSizeCallback()
         mapHdRoadsVisibilityController.onDestroy()
+    }
+
+    /**
+     * Undoes [onDestroy] for an owner that detaches and later re-attaches this data source to the
+     * same live map: subscribes to style loads again and lets [evaluate] run again. Does nothing
+     * if not destroyed. The pending map-size callback is requested again by the next [evaluate].
+     */
+    internal fun resume() {
+        isDestroyed = false
+        isEvaluateAfterDestroyLogged = false
+        mapHdRoadsVisibilityController.start()
     }
 
     private fun cancelPendingMapSizeCallback() {

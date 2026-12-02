@@ -2,6 +2,7 @@ package com.mapbox.navigation.ui.androidauto.navigation
 
 import android.graphics.Rect
 import androidx.car.app.CarContext
+import com.mapbox.common.Cancelable
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
@@ -33,6 +34,7 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.slot
+import io.mockk.unmockkConstructor
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -384,6 +386,35 @@ class CarNavigationCameraTest : MapboxRobolectricTestRunner() {
             pointsDataSource.padding,
         )
         camera.onDetached(surface)
+    }
+
+    @Test
+    fun `detach releases the map subscriptions of the camera and its data source`() {
+        // The map surface outlives the camera when a screen unregisters it, so whatever the camera
+        // registered on the map must be released on detach.
+        mockkConstructor(NavigationCamera::class)
+        try {
+            every { anyConstructed<NavigationCamera>().onDestroy() } just runs
+            val styleLoadedSubscription = mockk<Cancelable>(relaxed = true)
+            val surface = mockCarMapSurface()
+            val mapboxMap = surface.mapSurface.getMapboxMap()
+            every { mapboxMap.subscribeStyleLoaded(any()) } returns styleLoadedSubscription
+            val camera = createCamera()
+            carAppTestRule.onAttached(mockk<MapboxNavigation>(relaxUnitFun = true))
+            camera.onAttached(surface)
+
+            camera.onDetached(surface)
+
+            verify { styleLoadedSubscription.cancel() }
+            verify { anyConstructed<NavigationCamera>().onDestroy() }
+        } finally {
+            unmockkConstructor(NavigationCamera::class)
+        }
+    }
+
+    @Test
+    fun `detach without a preceding attach does not throw`() {
+        createCamera().onDetached(mockCarMapSurface())
     }
 
     private fun mockCameraTransitions() {

@@ -115,6 +115,11 @@ class CarLocationsOverviewCamera(
         logAndroidAuto("LocationsOverviewCamera detached $mapboxCarMapSurface")
 
         MapboxNavigationApp.unregisterObserver(navigationObserver)
+        // The map surface outlives this camera when a screen unregisters it, so release what the
+        // camera and its data source registered on the map. Guarded: a detach can arrive without
+        // a preceding attach.
+        if (this::navigationCamera.isInitialized) navigationCamera.onDestroy()
+        if (this::viewportDataSource.isInitialized) viewportDataSource.onDestroy()
         this.mapboxCarMapSurface = null
         isLocationInitialized = false
     }

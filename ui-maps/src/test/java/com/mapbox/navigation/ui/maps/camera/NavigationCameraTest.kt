@@ -174,6 +174,120 @@ class NavigationCameraTest {
     }
 
     @Test
+    fun `onDestroy unregisters the data source listener once`() {
+        navigationCamera.onDestroy()
+        navigationCamera.onDestroy()
+
+        verify(exactly = 1) {
+            viewportDataSource.unregisterUpdateObserver(internalDataSourceObserverSlot.captured)
+        }
+    }
+
+    @Test
+    fun `onDestroy cancels a running transition without moving the map afterwards`() {
+        navigationCamera.requestNavigationCameraToFollowing(
+            transitionEndListener = transitionEndListener,
+        )
+        internalTransitionListenerSlot.captured.onAnimationStart(followingAnimatorSet)
+
+        navigationCamera.onDestroy()
+        // what the animator reports for a cancelled animation
+        internalTransitionListenerSlot.captured.onAnimationCancel(followingAnimatorSet)
+        internalTransitionListenerSlot.captured.onAnimationEnd(followingAnimatorSet)
+
+        verify(exactly = 1) { followingAnimatorSet.cancel() }
+        verify(exactly = 1) { transitionEndListener.onTransitionEnd(true) }
+        verify(exactly = 0) { animatorsCreator.updateFrameForFollowing(any(), any()) }
+    }
+
+    @Test
+    fun `onDestroy stops frame updates in FOLLOWING`() {
+        navigationCamera.requestNavigationCameraToFollowing()
+        internalTransitionListenerSlot.captured.onAnimationStart(followingAnimatorSet)
+        internalTransitionListenerSlot.captured.onAnimationEnd(followingAnimatorSet)
+        verify(exactly = 1) { animatorsCreator.updateFrameForFollowing(any(), any()) }
+
+        navigationCamera.onDestroy()
+        internalDataSourceObserverSlot.captured.viewportDataSourceUpdated(viewportData)
+
+        verify(exactly = 1) { followingFrameAnimatorSet.cancel() }
+        verify(exactly = 1) { animatorsCreator.updateFrameForFollowing(any(), any()) }
+    }
+
+    @Test
+    fun `onDestroy during a transition leaves the camera idle`() {
+        navigationCamera.requestNavigationCameraToFollowing()
+        internalTransitionListenerSlot.captured.onAnimationStart(followingAnimatorSet)
+
+        navigationCamera.onDestroy()
+
+        assertEquals(NavigationCameraState.IDLE, navigationCamera.state)
+    }
+
+    @Test
+    fun `a listener requesting a transition when onDestroy cancels it does not move the map`() {
+        val requestedAgain = mockk<TransitionEndListener>(relaxed = true)
+        val reRequesting = TransitionEndListener { isCanceled ->
+            if (isCanceled) {
+                navigationCamera.requestNavigationCameraToFollowing(
+                    transitionEndListener = requestedAgain,
+                )
+            }
+        }
+        navigationCamera.requestNavigationCameraToFollowing(transitionEndListener = reRequesting)
+        internalTransitionListenerSlot.captured.onAnimationStart(followingAnimatorSet)
+
+        navigationCamera.onDestroy()
+        internalTransitionListenerSlot.captured.onAnimationCancel(followingAnimatorSet)
+        internalTransitionListenerSlot.captured.onAnimationEnd(followingAnimatorSet)
+
+        verify(exactly = 1) { followingAnimatorSet.start() }
+        verify(exactly = 1) { requestedAgain.onTransitionEnd(true) }
+    }
+
+    @Test
+    fun `transitions requested after onDestroy are reported as cancelled`() {
+        navigationCamera.onDestroy()
+
+        navigationCamera.requestNavigationCameraToFollowing(
+            transitionEndListener = transitionEndListener,
+        )
+        navigationCamera.requestNavigationCameraToOverview(
+            transitionEndListener = transitionEndListener,
+        )
+
+        verify(exactly = 0) { followingAnimatorSet.start() }
+        verify(exactly = 0) { overviewAnimatorSet.start() }
+        verify(exactly = 2) { transitionEndListener.onTransitionEnd(true) }
+        assertEquals(NavigationCameraState.IDLE, navigationCamera.state)
+    }
+
+    @Test
+    fun `attaching after onDestroy does not register the camera on the data source again`() {
+        navigationCamera.onDestroy()
+
+        navigationCamera.attachToViewportDataSource()
+
+        verify(exactly = 1) { viewportDataSource.registerUpdateObserver(any()) }
+    }
+
+    @Test
+    fun `attaching while already listening does not register the listener twice`() {
+        navigationCamera.attachToViewportDataSource()
+
+        verify(exactly = 1) { viewportDataSource.registerUpdateObserver(any()) }
+    }
+
+    @Test
+    fun `camera listens to the data source again after detach and attach`() {
+        navigationCamera.detachFromViewportDataSource()
+        navigationCamera.attachToViewportDataSource()
+
+        verify(exactly = 1) { viewportDataSource.unregisterUpdateObserver(any()) }
+        verify(exactly = 2) { viewportDataSource.registerUpdateObserver(any()) }
+    }
+
+    @Test
     fun `when following requested, transition executed`() {
         navigationCamera.requestNavigationCameraToFollowing()
 

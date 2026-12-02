@@ -27,6 +27,21 @@ internal class MapHdRoadsVisibilityController(private val mapboxMap: MapboxMap) 
     private var styleLoadedCancelable: Cancelable? = null
 
     init {
+        subscribe()
+    }
+
+    /**
+     * Resumes after [onDestroy]: handles the already-loaded style and subscribes to every later
+     * style load. Does nothing while already subscribed, and for a destroyed map, which never
+     * loads a style again, so a subscription to it would only be kept forever.
+     */
+    fun start() {
+        if (!mapboxMap.isValid()) return
+        subscribe()
+    }
+
+    private fun subscribe() {
+        if (styleLoadedCancelable != null) return
         // MapboxMap.getStyle(callback) is not used for a style that is not loaded yet: such a
         // callback cannot be cancelled and, while the style never loads (e.g. offline), stays in
         // the map together with this controller. The subscription below handles that case.
@@ -38,7 +53,7 @@ internal class MapHdRoadsVisibilityController(private val mapboxMap: MapboxMap) 
         }
     }
 
-    /** Cancels the map style subscription. */
+    /** Cancels the map style subscription. [start] subscribes again. */
     fun onDestroy() {
         styleLoadedCancelable?.cancel()
         styleLoadedCancelable = null

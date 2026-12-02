@@ -2455,6 +2455,43 @@ class MapboxNavigationViewportDataSourceTest {
     }
 
     @Test
+    fun `evaluate after onDestroy does not wait for the map size`() {
+        viewportDataSource.onDestroy()
+
+        viewportDataSource.evaluate()
+
+        verify(exactly = 0) { mapboxMap.whenSizeReady(any()) }
+    }
+
+    @Test
+    fun `evaluate after resume waits for the map size again`() {
+        viewportDataSource.onDestroy()
+        viewportDataSource.resume()
+
+        viewportDataSource.evaluate()
+
+        verify(exactly = 1) { mapboxMap.whenSizeReady(any()) }
+    }
+
+    @Test
+    fun `resume after onDestroy subscribes to map style loads again`() {
+        val styleLoadedSubscription = mockk<Cancelable>(relaxed = true)
+        val map = mockk<MapboxMap>(relaxed = true) {
+            every { isValid() } returns true
+            every { style } returns null
+            every { subscribeStyleLoaded(any()) } returns styleLoadedSubscription
+        }
+        val dataSource = MapboxNavigationViewportDataSource(map)
+
+        dataSource.onDestroy()
+        dataSource.resume()
+        dataSource.resume()
+
+        verify(exactly = 1) { styleLoadedSubscription.cancel() }
+        verify(exactly = 2) { map.subscribeStyleLoaded(any()) }
+    }
+
+    @Test
     fun `reevaluate route - no route`() {
         every { routeProgress.currentLegProgress } returns mockk(relaxed = true) {
             every { currentStepProgress } returns mockk(relaxed = true)

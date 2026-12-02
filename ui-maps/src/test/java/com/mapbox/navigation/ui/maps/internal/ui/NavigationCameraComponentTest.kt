@@ -8,6 +8,7 @@ import com.mapbox.navigation.core.trip.session.LocationMatcherResult
 import com.mapbox.navigation.core.trip.session.LocationObserver
 import com.mapbox.navigation.core.trip.session.RouteProgressObserver
 import com.mapbox.navigation.testing.MainCoroutineRule
+import com.mapbox.navigation.ui.maps.camera.NavigationCamera
 import com.mapbox.navigation.ui.maps.camera.data.MapboxNavigationViewportDataSource
 import io.mockk.every
 import io.mockk.mockk
@@ -34,7 +35,12 @@ class NavigationCameraComponentTest {
     fun setUp() {
         mapboxNavigation = mockk(relaxed = true)
         dataSource = mockk(relaxed = true)
-        sut = NavigationCameraComponent(dataSource, mockk())
+        sut = NavigationCameraComponent(
+            dataSource,
+            mockk(),
+            releaseNavigationCameraOnDetach = false,
+            releaseViewportDataSourceOnDetach = true,
+        )
     }
 
     @Test
@@ -76,6 +82,72 @@ class NavigationCameraComponentTest {
         sut.onDetached(mapboxNavigation)
 
         verify(exactly = 1) { dataSource.onDestroy() }
+    }
+
+    @Test
+    fun `owned camera stops listening to the data source on detach and resumes on attach`() {
+        val camera = mockk<NavigationCamera>(relaxed = true)
+        val component = NavigationCameraComponent(
+            dataSource,
+            camera,
+            releaseNavigationCameraOnDetach = true,
+            releaseViewportDataSourceOnDetach = true,
+        )
+
+        component.onAttached(mapboxNavigation)
+        component.onDetached(mapboxNavigation)
+        verify(exactly = 1) { camera.detachFromViewportDataSource() }
+
+        component.onAttached(mapboxNavigation)
+        verify(exactly = 2) { camera.attachToViewportDataSource() }
+    }
+
+    @Test
+    fun `re-attach resumes the data source destroyed on detach`() {
+        sut.onAttached(mapboxNavigation)
+        sut.onDetached(mapboxNavigation)
+        sut.onAttached(mapboxNavigation)
+
+        verifyOrder {
+            dataSource.resume()
+            dataSource.onDestroy()
+            dataSource.resume()
+        }
+    }
+
+    @Test
+    fun `camera passed in by the integrator is left untouched`() {
+        val camera = mockk<NavigationCamera>(relaxed = true)
+        val component = NavigationCameraComponent(
+            dataSource,
+            camera,
+            releaseNavigationCameraOnDetach = false,
+            releaseViewportDataSourceOnDetach = true,
+        )
+
+        component.onAttached(mapboxNavigation)
+        component.onDetached(mapboxNavigation)
+
+        verify(exactly = 0) { camera.attachToViewportDataSource() }
+        verify(exactly = 0) { camera.detachFromViewportDataSource() }
+        verify(exactly = 0) { camera.onDestroy() }
+    }
+
+    @Test
+    fun `data source passed in by the integrator is neither destroyed nor resumed`() {
+        val component = NavigationCameraComponent(
+            dataSource,
+            mockk(relaxed = true),
+            releaseNavigationCameraOnDetach = false,
+            releaseViewportDataSourceOnDetach = false,
+        )
+
+        component.onAttached(mapboxNavigation)
+        component.onDetached(mapboxNavigation)
+        component.onAttached(mapboxNavigation)
+
+        verify(exactly = 0) { dataSource.onDestroy() }
+        verify(exactly = 0) { dataSource.resume() }
     }
 
     private fun given(

@@ -6,7 +6,6 @@ import com.mapbox.maps.MapView
 import com.mapbox.maps.plugin.LocationPuck
 import com.mapbox.maps.plugin.LocationPuck2D
 import com.mapbox.maps.plugin.LocationPuck3D
-import com.mapbox.maps.plugin.animation.camera
 import com.mapbox.maps.plugin.locationcomponent.location
 import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
 import com.mapbox.navigation.core.arrival.ArrivalObserver
@@ -120,19 +119,15 @@ fun ComponentInstaller.navigationCamera(
     config: NavigationCameraConfig.() -> Unit = {},
 ): Installation {
     val componentConfig = NavigationCameraConfig().apply(config)
-    val viewportDataSource =
-        componentConfig.viewportDataSource ?: MapboxNavigationViewportDataSource(
-            mapboxMap = mapView.getMapboxMap(),
-        )
-    val navigationCamera = componentConfig.navigationCamera ?: NavigationCamera(
-        mapboxMap = mapView.getMapboxMap(),
-        cameraPlugin = mapView.camera,
-        viewportDataSource = viewportDataSource,
+    // The component releases only what it creates, never a camera or data source from the config.
+    val cameraComponent = NavigationCameraComponent.create(
+        mapView = mapView,
+        viewportDataSource = componentConfig.viewportDataSource,
+        navigationCamera = componentConfig.navigationCamera,
     )
-
-    val cameraComponent = NavigationCameraComponent(viewportDataSource, navigationCamera)
     return if (componentConfig.switchToIdleOnMapGesture) {
-        val gestureHandler = NavigationCameraGestureComponent(mapView, navigationCamera)
+        val gestureHandler =
+            NavigationCameraGestureComponent(mapView, cameraComponent.navigationCamera)
         components(gestureHandler, cameraComponent)
     } else {
         components(cameraComponent)
@@ -168,11 +163,17 @@ class NavigationCameraConfig internal constructor() {
     /**
      * Instance of [MapboxNavigationViewportDataSource] to use with the [NavigationCamera].
      * This value is ignored when [navigationCamera] is set.
+     *
+     * The component doesn't destroy an instance set here, because it may be shared: call
+     * [MapboxNavigationViewportDataSource.onDestroy] once it is no longer used.
      */
     var viewportDataSource: MapboxNavigationViewportDataSource? = null
 
     /**
      * Instance of [NavigationCamera] to use with this component.
+     *
+     * The component doesn't destroy an instance set here: call [NavigationCamera.onDestroy] once it
+     * is no longer used.
      */
     var navigationCamera: NavigationCamera? = null
 
