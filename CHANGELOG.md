@@ -111,6 +111,7 @@ This release depends on, and has been tested with, the following Mapbox dependen
 - Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
 
 ## Navigation SDK Core Framework 3.35.3 - 26 November, 2026
+## Navigation SDK Core Framework 3.32.6 - 03 December, 2026
 #### Features
 
 
@@ -594,6 +595,9 @@ This release depends on, and has been tested with, the following Mapbox dependen
 - Mapbox Maps SDK `v11.33.0-rc.1` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.33.0-rc.1))
 - Mapbox Navigation Native `v324.33.0-rc.1`
 - Mapbox Core Common `v24.33.0-rc.1`
+- Mapbox Maps SDK `v11.32.6` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.32.6))
+- Mapbox Navigation Native `v324.32.6`
+- Mapbox Core Common `v24.32.6`
 - Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
 
 ## Navigation SDK Core Framework 3.32.5 - 20 November, 2026
