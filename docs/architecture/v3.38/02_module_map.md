@@ -28,7 +28,7 @@ Application, demo, test-harness, instrumentation, and benchmark modules are out 
 
 No module was added, removed or renamed since `3.37.0-rc.1`. Neither `settings.gradle` file changed.
 
-`adasis` changed its public API. See the release context summary for detail.
+`adasis`, `coordination` and `ui-maps` changed their public API. See the release context summary for detail.
 
 ---
 
