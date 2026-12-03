@@ -1,3 +1,18 @@
+## Navigation SDK Core Framework 3.35.4 - 03 December, 2026
+#### Features
+
+
+#### Bug fixes and improvements
+- Fixed locations replayed with `MapboxReplayer` being timestamped about 100 seconds ahead of the device clock, which made the location time jump forward when a replay trip session took over from a regular one. `MapboxReplayer.eventRealtimeOffset` now returns an offset within one replay update (100 milliseconds) for an event that is played on time. [#23718](https://github.com/mapbox/mapbox-sdk/pull/23718)
+
+
+### Mapbox dependencies
+This release depends on, and has been tested with, the following Mapbox dependencies:
+- Mapbox Maps SDK `v11.35.4` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.4))
+- Mapbox Navigation Native `v324.35.4`
+- Mapbox Core Common `v24.35.4`
+- Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
+
 ## Navigation SDK Core Framework 3.35.3 - 26 November, 2026
 #### Features
 
