@@ -39,7 +39,7 @@ internal class EVDynamicDataHolder {
 
     fun updateData(data: Map<String, String>) {
         currentData.update { current ->
-            (current + data).withoutSupersededPreconditioning(data.keys)
+            (current + data).withoutSupersededPreconditioning(data.keys).withoutEmptyMaxCharge()
         }
     }
 
@@ -91,6 +91,10 @@ internal class EVDynamicDataHolder {
         }
     }
 
+    // A kept key cannot be dropped by leaving it out, so an empty value is how the app removes it.
+    private fun Map<String, String>.withoutEmptyMaxCharge(): Map<String, String> =
+        if (this[KEY_MAX_CHARGE]?.isBlank() == true) this - KEY_MAX_CHARGE else this
+
     private fun String.conflictsWithPreconditioningIn(presentKeys: Set<String>): Boolean = when (this) {
         in legacyPreconditioningKeys -> presentKeys.any { it in batteryPreconditioningKeys }
         in batteryPreconditioningKeys -> presentKeys.any { it in legacyPreconditioningKeys }
@@ -113,5 +117,9 @@ internal class EVDynamicDataHolder {
         asString
     } catch (ex: Throwable) {
         null
+    }
+
+    private companion object {
+        const val KEY_MAX_CHARGE = "ev_max_charge"
     }
 }

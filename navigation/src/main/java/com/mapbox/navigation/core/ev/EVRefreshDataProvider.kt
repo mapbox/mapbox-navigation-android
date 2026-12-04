@@ -16,7 +16,21 @@ internal class EVRefreshDataProvider(
             result.putAll(
                 evDynamicDataHolder.currentData(initialRouteOptions.unrecognizedJsonProperties!!),
             )
+            result.limitInitialChargeToMaxCharge()
         }
         return result
+    }
+
+    private fun MutableMap<String, String>.limitInitialChargeToMaxCharge() {
+        val maxCharge = this[KEY_MAX_CHARGE]?.toIntOrNull()?.takeIf { it >= 1 } ?: return
+        val initialCharge = this[KEY_INITIAL_CHARGE]?.toIntOrNull() ?: return
+        if (initialCharge > maxCharge) {
+            this[KEY_INITIAL_CHARGE] = maxCharge.toString()
+        }
+    }
+
+    private companion object {
+        const val KEY_MAX_CHARGE = "ev_max_charge"
+        const val KEY_INITIAL_CHARGE = "ev_initial_charge"
     }
 }

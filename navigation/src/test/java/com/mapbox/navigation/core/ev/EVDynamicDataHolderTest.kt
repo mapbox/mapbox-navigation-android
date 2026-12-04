@@ -6,6 +6,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
 import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class EVDynamicDataHolderTest {
@@ -303,5 +304,37 @@ class EVDynamicDataHolderTest {
 
         assertEquals(null, result["ev_pre_conditioning_time"])
         assertEquals(null, result["ev_unconditioned_charging_curve"])
+    }
+
+    @Test
+    fun `max charge is kept after an update without it`() {
+        evDynamicDataHolder.updateData(mapOf("ev_max_charge" to "35000"))
+        evDynamicDataHolder.updateData(mapOf("ev_initial_charge" to "100"))
+
+        val result = evDynamicDataHolder.currentData(emptyMap())
+
+        assertEquals("35000", result["ev_max_charge"])
+        assertEquals("100", result["ev_initial_charge"])
+    }
+
+    @Test
+    fun `empty max charge removes the stored one`() {
+        evDynamicDataHolder.updateData(mapOf("ev_max_charge" to "35000"))
+        evDynamicDataHolder.updateData(mapOf("ev_max_charge" to ""))
+
+        assertFalse(evDynamicDataHolder.currentData(emptyMap()).containsKey("ev_max_charge"))
+        assertFalse(evDynamicDataHolder.updatedRawData().value.containsKey("ev_max_charge"))
+    }
+
+    @Test
+    fun `removed max charge does not come back after an update without it`() {
+        evDynamicDataHolder.updateData(mapOf("ev_max_charge" to "35000"))
+        evDynamicDataHolder.updateData(mapOf("ev_max_charge" to ""))
+        evDynamicDataHolder.updateData(mapOf("ev_initial_charge" to "100"))
+
+        val result = evDynamicDataHolder.currentData(emptyMap())
+
+        assertFalse(result.containsKey("ev_max_charge"))
+        assertEquals("100", result["ev_initial_charge"])
     }
 }

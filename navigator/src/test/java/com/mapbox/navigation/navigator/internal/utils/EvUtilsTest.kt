@@ -32,6 +32,7 @@ class EvUtilsTest {
             null,
             null,
             null,
+            null,
         )
 
         assertEquals(expected, input.toEvStateData())
@@ -52,6 +53,7 @@ class EvUtilsTest {
             "ev_battery_charging_power_at_temperature" to "-5.0,10.0;0.0,100.0",
             "ev_battery_charging_power_optimal_temperature" to "10.0,-5.0;100.0,0.0",
             "ev_battery_heating_parameters" to "1.0,2.0,3.0",
+            "ev_max_charge" to "50000",
         )
         val expected = EvStateData(
             10,
@@ -66,6 +68,7 @@ class EvUtilsTest {
             listOf(CurveElement(-5.0f, 10.0f), CurveElement(0.0f, 100.0f)),
             listOf(CurveElement(10.0f, -5.0f), CurveElement(100.0f, 0.0f)),
             listOf(1.0f, 2.0f, 3.0f),
+            50000,
         )
 
         assertEquals(expected, input.toEvStateData())
@@ -219,5 +222,37 @@ class EvUtilsTest {
             emptyList<Float>(),
             input.toEvStateData().evBatteryHeating,
         )
+    }
+
+    @Test
+    fun maxCharge() {
+        val input = mapOf("ev_max_charge" to "50000")
+
+        assertEquals(50000, input.toEvStateData().evMaxCharge)
+    }
+
+    @Test
+    fun emptyMaxCharge() {
+        val input = mapOf(
+            "energy_consumption_curve" to "1.0,2.0;3.0,4.0",
+        )
+
+        assertNull(input.toEvStateData().evMaxCharge)
+    }
+
+    @Test
+    fun zeroMaxChargeIsForwarded() {
+        val input = mapOf("ev_max_charge" to "0")
+
+        assertEquals(0, input.toEvStateData().evMaxCharge)
+    }
+
+    @Test
+    fun invalidMaxCharge() {
+        listOf("abc", "-5", "99999999999", " 50000 ", "50000.0", "5e4").forEach { value ->
+            val input = mapOf("ev_max_charge" to value)
+
+            assertNull("value '$value'", input.toEvStateData().evMaxCharge)
+        }
     }
 }
