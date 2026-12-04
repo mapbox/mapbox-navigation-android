@@ -2371,6 +2371,15 @@ class MapboxNavigation @VisibleForTesting internal constructor(
      * only on the directions request: set them in the initial [RouteOptions] instead, as passing
      * them here makes the refresh request fail.
      *
+     * `ev_max_charge` (the usable battery capacity in Wh, e.g. `"50000"`) can also be passed via
+     * this method when the capacity changes during a trip. It must be at least 1. Once passed, it
+     * is kept for later updates that do not carry it, and from then on the `ev_initial_charge`
+     * sent in route refresh requests is limited to it. The value stays in effect for later
+     * routes too, until another one is passed. Pass an empty value (`""`) to remove it: later
+     * requests then use the `ev_max_charge` of the route request.
+     * A route refresh fails when the value is below the `ev_max_charge_at_charging_station`
+     * parameter of the route request. Request a new route in that case.
+     *
      * @param data Map describing the changed EV data
      */
     @ExperimentalPreviewMapboxNavigationAPI

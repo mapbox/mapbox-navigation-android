@@ -5,6 +5,7 @@ import com.mapbox.navigator.CurveElement
 import com.mapbox.navigator.EvStateData
 
 private const val EV_KEY_INITIAL_CHARGE = "ev_initial_charge"
+private const val EV_KEY_MAX_CHARGE = "ev_max_charge"
 private const val EV_KEY_ENERGY_CONSUMPTION_CURVE = "energy_consumption_curve"
 private const val EV_KEY_AUX_CONSUMPTION = "auxiliary_consumption"
 private const val EV_KEY_PRE_CONDITIONING_TIME = "ev_pre_conditioning_time"
@@ -33,6 +34,7 @@ fun Map<String, String>.toEvStateData(): EvStateData {
         this[EV_KEY_BATTERY_CHARGING_POWER_AT_TEMPERATURE]?.toCurveElements(),
         this[EV_KEY_BATTERY_CHARGING_POWER_OPTIMAL_TEMPERATURE]?.toCurveElements(),
         this[EV_KEY_BATTERY_HEATING_PARAMETERS]?.toFloatList(),
+        this[EV_KEY_MAX_CHARGE]?.toIntOrNull()?.takeIf { it >= 0 },
     )
 }
 
