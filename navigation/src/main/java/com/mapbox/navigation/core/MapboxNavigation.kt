@@ -621,7 +621,9 @@ class MapboxNavigation @VisibleForTesting internal constructor(
                     )
                 }
         }
-        if (notification.javaClass.name == MAPBOX_NAVIGATION_NOTIFICATION_PACKAGE_NAME) {
+        val isDefaultNotification =
+            notification.javaClass.name == MAPBOX_NAVIGATION_NOTIFICATION_PACKAGE_NAME
+        if (isDefaultNotification) {
             notificationChannelField =
                 notification.javaClass.getDeclaredField(MAPBOX_NOTIFICATION_ACTION_CHANNEL).apply {
                     isAccessible = true
@@ -685,6 +687,7 @@ class MapboxNavigation @VisibleForTesting internal constructor(
         )
 
         navigationTelemetry = NavigationTelemetry.create(tripSession, navigator)
+        navigationTelemetry.postTripNotificationInitialized(isDefault = isDefaultNotification)
 
         routeAlternativesController = RouteAlternativesControllerProvider.create(
             navigationOptions.routeAlternativesOptions,

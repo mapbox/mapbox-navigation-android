@@ -68,6 +68,20 @@ internal class NavigationTelemetry internal constructor(
         telemetry.postTelemetryCustomEvent(type, version, payload)
     }
 
+    /**
+     * Reports whether the trip notification is the SDK default or an app-provided replacement
+     * of the whole notification module. Native telemetry holds the event until the first
+     * navigation status, so it is sent once a trip session starts.
+     */
+    fun postTripNotificationInitialized(isDefault: Boolean) {
+        val module = if (isDefault) TRIP_NOTIFICATION_DEFAULT else TRIP_NOTIFICATION_CUSTOM
+        postCustomEvent(
+            type = TRIP_NOTIFICATION_INITIALIZED_TYPE,
+            version = TRIP_NOTIFICATION_INITIALIZED_VERSION,
+            payload = "{\"module\":\"$module\"}",
+        )
+    }
+
     fun postAndroidAutoEvent(event: AndroidAutoEvent) {
         telemetry.postOuterDeviceEvent(event.mapToNative())
     }
@@ -85,6 +99,12 @@ internal class NavigationTelemetry internal constructor(
     }
 
     companion object {
+
+        private const val TRIP_NOTIFICATION_INITIALIZED_TYPE = "trip_notification.initialized"
+        private const val TRIP_NOTIFICATION_INITIALIZED_VERSION = "1.0"
+        private const val TRIP_NOTIFICATION_DEFAULT = "default"
+        private const val TRIP_NOTIFICATION_CUSTOM = "custom"
+
         fun create(
             tripSession: TripSession,
             nativeNavigator: MapboxNativeNavigator,

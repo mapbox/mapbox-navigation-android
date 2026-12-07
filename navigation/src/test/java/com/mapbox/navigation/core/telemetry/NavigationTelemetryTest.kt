@@ -113,6 +113,32 @@ class NavigationTelemetryTest {
     }
 
     @Test
+    fun `posts trip notification initialized custom event for the default module`() {
+        telemetry.postTripNotificationInitialized(isDefault = true)
+
+        verify(exactly = 1) {
+            nativeTelemetry.postTelemetryCustomEvent(
+                eq("trip_notification.initialized"),
+                eq("1.0"),
+                eq("{\"module\":\"default\"}"),
+            )
+        }
+    }
+
+    @Test
+    fun `posts trip notification initialized custom event for a replaced module`() {
+        telemetry.postTripNotificationInitialized(isDefault = false)
+
+        verify(exactly = 1) {
+            nativeTelemetry.postTelemetryCustomEvent(
+                eq("trip_notification.initialized"),
+                eq("1.0"),
+                eq("{\"module\":\"custom\"}"),
+            )
+        }
+    }
+
+    @Test
     fun `calls postOuterDeviceEvent(CONNECTED) event when postAndroidAutoEvent(CONNECTED) called`() {
         telemetry.postAndroidAutoEvent(AndroidAutoEvent.CONNECTED)
         verify(exactly = 1) {

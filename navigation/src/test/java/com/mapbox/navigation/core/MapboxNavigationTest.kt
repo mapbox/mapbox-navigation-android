@@ -2,10 +2,12 @@ package com.mapbox.navigation.core
 
 import android.app.Application.ActivityLifecycleCallbacks
 import com.mapbox.annotation.MapboxExperimental
+import com.mapbox.annotation.module.MapboxModuleType
 import com.mapbox.api.directions.v5.models.RouteOptions
 import com.mapbox.bindgen.ExpectedFactory
 import com.mapbox.common.MapboxOptions
 import com.mapbox.common.TileDataDomain
+import com.mapbox.common.module.provider.MapboxModuleProvider
 import com.mapbox.navigation.base.ExperimentalMapboxNavigationAPI
 import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
 import com.mapbox.navigation.base.options.DomainTilesOptions
@@ -16,6 +18,7 @@ import com.mapbox.navigation.base.options.RoutingTilesOptions
 import com.mapbox.navigation.base.route.NavigationRoute
 import com.mapbox.navigation.base.route.NavigationRouterCallback
 import com.mapbox.navigation.base.route.RouterOrigin
+import com.mapbox.navigation.base.trip.notification.TripNotification
 import com.mapbox.navigation.core.arrival.ArrivalController
 import com.mapbox.navigation.core.arrival.ArrivalProgressObserver
 import com.mapbox.navigation.core.directions.ForkPointPassedObserver
@@ -62,6 +65,7 @@ import com.mapbox.navigation.core.utils.SystemLocaleWatcher
 import com.mapbox.navigation.navigator.internal.NavigatorLoader
 import com.mapbox.navigation.navigator.internal.TilesVersionChangedObserver
 import com.mapbox.navigation.testing.factories.createNavigationRoute
+import com.mapbox.navigation.trip.notification.internal.MapboxTripNotification
 import com.mapbox.navigator.ChangeLegCallback
 import com.mapbox.navigator.NavigatorConfig
 import com.mapbox.navigator.RoadGraphVersionInfo
@@ -119,6 +123,31 @@ internal class MapboxNavigationTest : MapboxNavigationBaseTest() {
     fun sanity() {
         createMapboxNavigation()
         assertNotNull(mapboxNavigation)
+    }
+
+    @Test
+    fun `replaced trip notification module is reported as custom`() {
+        createMapboxNavigation()
+
+        verify(exactly = 1) {
+            navigationTelemetry.postTripNotificationInitialized(isDefault = false)
+        }
+    }
+
+    @Test
+    fun `sdk trip notification module is reported as default`() {
+        every {
+            MapboxModuleProvider.createModule<TripNotification>(
+                MapboxModuleType.NavigationTripNotification,
+                any(),
+            )
+        } returns mockk<MapboxTripNotification>(relaxed = true)
+
+        createMapboxNavigation()
+
+        verify(exactly = 1) {
+            navigationTelemetry.postTripNotificationInitialized(isDefault = true)
+        }
     }
 
     @Test
