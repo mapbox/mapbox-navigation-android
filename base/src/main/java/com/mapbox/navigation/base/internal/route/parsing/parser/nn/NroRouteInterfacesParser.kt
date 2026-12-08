@@ -59,7 +59,7 @@ internal class NroRouteInterfacesParser(
     }
 }
 
-private fun RouteInterface.toNavigationRouteFromNativeContext(
+internal fun RouteInterface.toNavigationRouteFromNativeContext(
     responseTimeElapsedSeconds: Long,
 ): NavigationRoute {
     val routeOptions = RouteOptions.fromUrl(URL(requestUri))
