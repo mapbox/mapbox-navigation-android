@@ -30,6 +30,7 @@ import com.mapbox.navigation.testing.utils.withMapboxNavigation
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import org.junit.Assert.assertEquals
@@ -155,6 +156,188 @@ class ChargingAtDepartureTest : BaseCoreNoCleanUpTest() {
                 assertEquals(RouteProgressState.TRACKING, extraChargingProgress.currentState)
                 assertTrue(extraChargingProgress.isChargingExpected)
                 assertEquals(waypointsCount - 1, extraChargingProgress.remainingWaypoints)
+            }
+        }
+
+    @Test
+    fun typicalSessionAtDepartureGoesThroughEveryChargingState() =
+        sdkTest {
+            val evRoute = EvRoutesProvider.getBerlinEvRouteWithChargingAtDeparture(
+                context,
+                mockWebServerRule.baseUrl,
+            )
+            mockWebServerRule.requestHandlers.add(evRoute.mockWebServerHandler)
+
+            withMapboxNavigation(historyRecorderRule = mapboxHistoryTestRule) { navigation ->
+                val routes = navigation.requestRoutes(evRoute.routeOptions)
+                    .getSuccessfulResultOrThrowException()
+                    .routes
+                navigation.startTripSession()
+                mockLocationReplayerRule.loopUpdate(
+                    mockLocationUpdatesRule.generateLocationUpdate {
+                        latitude = evRoute.origin.latitude()
+                        longitude = evRoute.origin.longitude()
+                    },
+                    times = 120,
+                )
+                val chargeTo = routes.first().originChargeTo()
+                val waypointsCount = routes.first().internalWaypoints().size
+
+                navigation.setNavigationRoutesAsync(routes)
+
+                // 1. Route set while unplugged, no battery level reported yet.
+                val awaitChargingProgress = navigation.routeProgressUpdates()
+                    .filter { it.chargingState == ChargingState.AWAIT_CHARGING }
+                    .first()
+                assertEquals(RouteProgressState.INITIALIZED, awaitChargingProgress.currentState)
+
+                // 2. Plugged in.
+                val chargingProgressDeferred = async {
+                    navigation.routeProgressUpdates()
+                        .filter { it.chargingState == ChargingState.CHARGING }
+                        .first()
+                }
+                navigation.startCharging()
+                val chargingProgress = chargingProgressDeferred.await()
+                assertEquals(RouteProgressState.INITIALIZED, chargingProgress.currentState)
+                assertEquals(waypointsCount, chargingProgress.remainingWaypoints)
+
+                // 3. Still plugged in, the reported battery level reaches exactly the target.
+                val extraChargingProgressDeferred = async {
+                    navigation.routeProgressUpdates()
+                        .filter { it.chargingState != ChargingState.CHARGING }
+                        .first()
+                }
+                navigation.onEVDataUpdated(mapOf(KEY_EV_INITIAL_CHARGE to chargeTo.toString()))
+                val extraChargingProgress = extraChargingProgressDeferred.await()
+                assertEquals(ChargingState.EXTRA_CHARGING, extraChargingProgress.chargingState)
+                assertTrue(extraChargingProgress.isChargingExpected)
+                // Reaching the target releases the departure hold without the vehicle moving.
+                assertEquals(RouteProgressState.TRACKING, extraChargingProgress.currentState)
+                assertEquals(waypointsCount - 1, extraChargingProgress.remainingWaypoints)
+
+                // 4. Unplugged.
+                val notChargingProgressDeferred = async {
+                    navigation.routeProgressUpdates()
+                        .filter { it.chargingState != ChargingState.EXTRA_CHARGING }
+                        .first()
+                }
+                navigation.stopCharging()
+                val notChargingProgress = notChargingProgressDeferred.await()
+                assertEquals(ChargingState.NOT_CHARGING, notChargingProgress.chargingState)
+                assertFalse(notChargingProgress.isChargingExpected)
+                assertEquals(RouteProgressState.TRACKING, notChargingProgress.currentState)
+            }
+        }
+
+    /**
+     * A new route forgets the battery level reported for the previous one, so a vehicle that is
+     * already charged enough stays held at the departure charger until the level is sent again.
+     * Once that is fixed, the hold check fails and the guide's workaround can be dropped.
+     */
+    @Test
+    fun reportingBatteryLevelAfterNewRouteReleasesChargedVehicleFromDepartureHold() =
+        sdkTest {
+            val evRoute = EvRoutesProvider.getBerlinEvRouteWithChargingAtDeparture(
+                context,
+                mockWebServerRule.baseUrl,
+            )
+            mockWebServerRule.requestHandlers.add(evRoute.mockWebServerHandler)
+
+            withMapboxNavigation(historyRecorderRule = mapboxHistoryTestRule) { navigation ->
+                val routes = navigation.requestRoutes(evRoute.routeOptions)
+                    .getSuccessfulResultOrThrowException()
+                    .routes
+                navigation.startTripSession()
+                mockLocationReplayerRule.loopUpdate(
+                    mockLocationUpdatesRule.generateLocationUpdate {
+                        latitude = evRoute.origin.latitude()
+                        longitude = evRoute.origin.longitude()
+                    },
+                    times = 120,
+                )
+                val chargeTo = routes.first().originChargeTo()
+
+                navigation.setNavigationRoutesAsync(routes)
+                navigation.onEVDataUpdated(mapOf(KEY_EV_INITIAL_CHARGE to chargeTo.toString()))
+                navigation.routeProgressUpdates()
+                    .filter { it.currentState == RouteProgressState.TRACKING }
+                    .first()
+
+                // Setting the same primary route directly would only update alternatives,
+                // so the routes are cleared first to make it a new route.
+                navigation.setNavigationRoutesAsync(emptyList())
+                navigation.setNavigationRoutesAsync(routes)
+
+                // The charging state already sees enough charge, but the trip doesn't start.
+                navigation.routeProgressUpdates()
+                    .take(3)
+                    .toList()
+                    .forEach {
+                        assertEquals(
+                            "A new route kept the battery level, so the departure hold bug " +
+                                "is fixed: update this test and drop the guide's workaround.",
+                            RouteProgressState.INITIALIZED,
+                            it.currentState,
+                        )
+                        assertEquals(ChargingState.NOT_CHARGING, it.chargingState)
+                    }
+
+                // Sending the same battery level again releases the hold.
+                val trackingProgressDeferred = async {
+                    navigation.routeProgressUpdates()
+                        .filter { it.currentState == RouteProgressState.TRACKING }
+                        .first()
+                }
+                navigation.onEVDataUpdated(mapOf(KEY_EV_INITIAL_CHARGE to chargeTo.toString()))
+                val trackingProgress = trackingProgressDeferred.await()
+                assertEquals(ChargingState.NOT_CHARGING, trackingProgress.chargingState)
+            }
+        }
+
+    @Test
+    fun pluggedInBeforeRouteIsSetReachesChargingWithoutAwaitCharging() =
+        sdkTest {
+            val evRoute = EvRoutesProvider.getBerlinEvRouteWithChargingAtDeparture(
+                context,
+                mockWebServerRule.baseUrl,
+            )
+            mockWebServerRule.requestHandlers.add(evRoute.mockWebServerHandler)
+
+            withMapboxNavigation(historyRecorderRule = mapboxHistoryTestRule) { navigation ->
+                val routes = navigation.requestRoutes(evRoute.routeOptions)
+                    .getSuccessfulResultOrThrowException()
+                    .routes
+                navigation.startTripSession()
+                mockLocationReplayerRule.loopUpdate(
+                    mockLocationUpdatesRule.generateLocationUpdate {
+                        latitude = evRoute.origin.latitude()
+                        longitude = evRoute.origin.longitude()
+                    },
+                    times = 120,
+                )
+                val waypointsCount = routes.first().internalWaypoints().size
+
+                navigation.startCharging()
+
+                // Before the map matcher places the vehicle on the route start, the first updates
+                // may come as EXTRA_CHARGING, so the check is only that AWAIT_CHARGING never comes.
+                val statesBeforeCharging = mutableListOf<ChargingState>()
+                val chargingProgressDeferred = async {
+                    navigation.routeProgressUpdates()
+                        .onEach { statesBeforeCharging.add(it.chargingState) }
+                        .first { it.chargingState == ChargingState.CHARGING }
+                }
+                navigation.setNavigationRoutesAsync(routes)
+                val chargingProgress = chargingProgressDeferred.await()
+
+                assertFalse(
+                    "states before CHARGING: $statesBeforeCharging",
+                    ChargingState.AWAIT_CHARGING in statesBeforeCharging,
+                )
+                assertEquals(RouteProgressState.INITIALIZED, chargingProgress.currentState)
+                assertTrue(chargingProgress.isChargingExpected)
+                assertEquals(waypointsCount, chargingProgress.remainingWaypoints)
             }
         }
 
