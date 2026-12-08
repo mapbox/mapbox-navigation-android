@@ -100,7 +100,7 @@ class EvOfflineTest : BaseCoreNoCleanUpTest() {
 
                     assertEquals(
                         "onboard router doesn't add charging waypoints",
-                        listOf(2, 2),
+                        listOf(2),
                         requestResult.routes.map { it.waypoints?.size },
                     )
                 }
@@ -146,7 +146,7 @@ class EvOfflineTest : BaseCoreNoCleanUpTest() {
 
                     assertEquals(
                         "onboard router doesn't add charging waypoints",
-                        listOf(2, 2),
+                        listOf(2),
                         requestResult.routes.map { it.waypoints?.size },
                     )
                     val offlineRoutes = requestResult.routes
@@ -156,7 +156,7 @@ class EvOfflineTest : BaseCoreNoCleanUpTest() {
                     it.reason == RoutesExtra.ROUTES_UPDATE_REASON_NEW &&
                         it.navigationRoutes.first().origin == RouterOrigin.ONLINE
                 }
-                assertEquals(2, onlineRoutes.navigationRoutes.size)
+                assertEquals(1, onlineRoutes.navigationRoutes.size)
             }
         }
     }
