@@ -1,3 +1,21 @@
+## Navigation SDK Core Framework 3.37.0-rc.2 - 08 December, 2026
+#### Features
+- Added support for the `ev_max_charge` key in `MapboxNavigation#onEVDataUpdated`, so that the EV battery capacity can be updated during a trip. Route refreshes, reroutes and alternative routes then use the new capacity. Pass an empty value to remove it. [#18978](https://github.com/mapbox/mapbox-sdk/pull/18978)
+
+#### Bug fixes and improvements
+
+#### Known issues
+
+#### Other changes
+
+
+### Mapbox dependencies
+This release depends on, and has been tested with, the following Mapbox dependencies:
+- Mapbox Maps SDK `v11.37.0-rc.2` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.2))
+- Mapbox Navigation Native `v324.37.0-rc.2`
+- Mapbox Core Common `v24.37.0-rc.2`
+- Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
+
 ## Navigation SDK Core Framework 3.37.0-rc.1 - 30 November, 2026
 #### Features
 - Added `MapboxEvViewOptions.Builder#withAlwaysShownStations`, taking a list of `AlwaysShownStation` (station `id` and `coordinate`). These stations are always shown on the map even when the active filters (operators, availability, charging power, payment methods, amenities, connector types) would otherwise hide them. A station is loaded by its ID only when its tile is in view and it is not already in the filtered result. A station whose ID is also in `withExcludeStationIds` stays excluded. [#22866](https://github.com/mapbox/mapbox-sdk/pull/22866)
