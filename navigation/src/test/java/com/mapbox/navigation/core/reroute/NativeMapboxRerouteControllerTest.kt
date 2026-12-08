@@ -1303,6 +1303,36 @@ class NativeMapboxRerouteControllerTest {
         verify(exactly = 0) { updateRoutes(any(), any()) }
     }
 
+    @Test
+    fun `disabling reroute pauses native reroutes`() {
+        val nativeRerouteInterface = MapboxNativeRerouteInterfaceImpl()
+        val controller = createNativeMapboxRerouteController(
+            nativeRerouteInterface = nativeRerouteInterface,
+        )
+
+        controller.setEnabled(false)
+
+        verify(exactly = 1) { nativeRerouteInterface.rerouteControllerMock.pauseReroutes() }
+        verify(exactly = 0) { nativeRerouteInterface.rerouteControllerMock.cancel() }
+        assertEquals(1, nativeRerouteInterface.addedObservers.size)
+        assertEquals(0, nativeRerouteInterface.removedObservers.size)
+    }
+
+    @Test
+    fun `enabling reroute resumes native reroutes`() {
+        val nativeRerouteInterface = MapboxNativeRerouteInterfaceImpl()
+        val controller = createNativeMapboxRerouteController(
+            nativeRerouteInterface = nativeRerouteInterface,
+        )
+
+        controller.setEnabled(false)
+        controller.setEnabled(true)
+
+        verify(exactly = 1) { nativeRerouteInterface.rerouteControllerMock.resumeReroutes() }
+        assertEquals(1, nativeRerouteInterface.addedObservers.size)
+        assertEquals(0, nativeRerouteInterface.removedObservers.size)
+    }
+
     @Test(expected = IllegalStateException::class)
     fun `setEnabled throws when mainThreadAssertion fails`() {
         val controller = createNativeMapboxRerouteController(
@@ -1542,14 +1572,18 @@ private fun createNativeMapboxRerouteController(
 private class MapboxNativeRerouteInterfaceImpl : MapboxNativeRerouteInterface {
 
     lateinit var observer: RerouteObserver
+    val addedObservers = mutableListOf<RerouteObserver>()
+    val removedObservers = mutableListOf<RerouteObserver>()
     private val rerouteDetector = TestRerouteDetector()
     val rerouteControllerMock = mockk<RerouteControllerInterface>(relaxed = true)
 
     override fun addRerouteObserver(nativeRerouteObserver: RerouteObserver) {
         observer = nativeRerouteObserver
+        addedObservers += nativeRerouteObserver
     }
 
     override fun removeRerouteObserver(nativeRerouteObserver: RerouteObserver) {
+        removedObservers += nativeRerouteObserver
     }
 
     override fun getRerouteDetector(): RerouteDetectorInterface? {

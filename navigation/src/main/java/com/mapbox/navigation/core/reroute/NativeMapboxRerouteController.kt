@@ -53,7 +53,6 @@ internal class NativeMapboxRerouteController(
     private val rerouteDetector = rerouteInterface.getRerouteDetector()
     private val observers = CopyOnWriteArraySet<RerouteStateObserver>()
     private val observersV2 = CopyOnWriteArraySet<RerouteStateV2Observer>()
-    private var isEnabled = false
 
     private fun requireNativeRerouteController(): RerouteControllerInterface {
         return rerouteController
@@ -197,30 +196,25 @@ internal class NativeMapboxRerouteController(
     init {
         logD(TAG) { "Registering native reroute observer" }
         rerouteInterface.addRerouteObserver(nativeRerouteObserver)
-        isEnabled = true
     }
 
     /**
-     * Native reroute controller is disabled when there is no observers
+     * Resumes or pauses native reroutes. The observer stays registered for the life of this
+     * controller. Telemetry stays registered on the native side, so removing this observer
+     * alone does not stop route requests.
      */
     override fun setEnabled(enabled: Boolean) {
         mainThreadAssertion()
         val rerouteController = requireNativeRerouteController()
         logD(TAG) { "Set reroute controller enabled = $enabled" }
         if (enabled) {
-            // Avoid redundant observers in the case of subsequent calls to enable
-            if (!isEnabled) {
-                rerouteInterface.addRerouteObserver(nativeRerouteObserver)
-            }
+            rerouteController.resumeReroutes()
         } else {
-            rerouteController.cancel()
-            rerouteInterface.removeRerouteObserver(nativeRerouteObserver)
+            rerouteController.pauseReroutes()
         }
-        isEnabled = enabled
     }
 
     override fun shutdown() {
-        isEnabled = false
         rerouteController?.cancel()
         rerouteInterface.removeRerouteObserver(nativeRerouteObserver)
     }
