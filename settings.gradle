@@ -1,5 +1,4 @@
 include ':app-tests-wrapper',
-        ':dispatchers',
         ':instrumentation-tests',
         ':libnavigation-android',
         ':navigator',

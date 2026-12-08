@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.Description
@@ -42,5 +43,26 @@ class SdkDispatchersTestRuleTest {
 
         assertSame(testDispatcher, observedDefault)
         assertSame(Dispatchers.Default, SdkDispatchers.Default)
+    }
+
+    @Test
+    fun rule_overridesMapboxWithTheTestMain_duringTheTest_thenRestoresAfterward() {
+        val rule = SdkDispatchersTestRule()
+        var observedMapbox: CoroutineDispatcher? = null
+
+        val statement = rule.apply(
+            object : Statement() {
+                override fun evaluate() {
+                    observedMapbox = SdkDispatchers.Mapbox
+                }
+            },
+            Description.EMPTY,
+        )
+        statement.evaluate()
+
+        assertSame(Dispatchers.Main, observedMapbox)
+        // Read the override itself: resolving SdkDispatchers.Mapbox without one would touch the
+        // real mapboxThread, which needs an initialized app context.
+        assertNull(SdkDispatchers.testMapboxDispatcherForTest)
     }
 }

@@ -1,8 +1,13 @@
+@file:Suppress("ForbiddenImport")
+
 package com.mapbox.navigation.testing
 
 import com.mapbox.common.dispatchers.SdkDispatchers
 import com.mapbox.common.dispatchers.resetTestMain
+import com.mapbox.common.dispatchers.resetTestMapbox
 import com.mapbox.common.dispatchers.setTestMain
+import com.mapbox.common.dispatchers.setTestMapbox
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -30,10 +35,12 @@ class MainCoroutineRule : TestRule {
         @Throws(Throwable::class)
         override fun evaluate() {
             SdkDispatchers.setTestMain(testDispatcher)
+            SdkDispatchers.setTestMapbox(Dispatchers.Main)
 
             try {
                 base.evaluate()
             } finally {
+                SdkDispatchers.resetTestMapbox()
                 SdkDispatchers.resetTestMain()
                 createdScopes.forEach { it.cleanupTestCoroutines() }
             }
