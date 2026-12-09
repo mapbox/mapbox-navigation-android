@@ -433,6 +433,140 @@ class NavigationCameraTest {
         verify(exactly = 2) { pointsOverviewAnimatorSet.start() }
     }
 
+    @Test
+    fun `when points overview is active and its frame changes, camera transitions to the new frame`() {
+        // GIVEN
+        enterPointsOverview()
+        // AND the points overview padding grew, so its frame changed
+        val updatedCameraOptions = CameraOptions.Builder().zoom(5.0).build()
+        every { viewportData.cameraForPointsOverview } returns updatedCameraOptions
+
+        // WHEN
+        internalDataSourceObserverSlot.captured.viewportDataSourceUpdated(viewportData)
+
+        // THEN a state transition, not a frame animation, moves the camera to the new frame
+        verify(exactly = 1) {
+            animatorsCreator.transitionToPointsOverview(
+                updatedCameraOptions,
+                DEFAULT_STATE_TRANSITION_OPT,
+            )
+        }
+        verify(exactly = 2) { pointsOverviewAnimatorSet.start() }
+        verifyNoFrameAnimationStarted()
+    }
+
+    @Test
+    fun `when points overview frame changes, transition uses the options of the latest request`() {
+        // GIVEN points overview requested with custom options
+        val stateTransitionOptions = NavigationCameraTransitionOptions.Builder()
+            .maxDuration(500L)
+            .build()
+        navigationCamera.requestNavigationCameraToPointsOverview(stateTransitionOptions)
+        internalTransitionListenerSlot.captured.onAnimationStart(pointsOverviewAnimatorSet)
+        internalTransitionListenerSlot.captured.onAnimationEnd(pointsOverviewAnimatorSet)
+        // AND its frame changed
+        val updatedCameraOptions = CameraOptions.Builder().zoom(5.0).build()
+        every { viewportData.cameraForPointsOverview } returns updatedCameraOptions
+
+        // WHEN
+        internalDataSourceObserverSlot.captured.viewportDataSourceUpdated(viewportData)
+
+        // THEN
+        verify(exactly = 1) {
+            animatorsCreator.transitionToPointsOverview(
+                updatedCameraOptions,
+                stateTransitionOptions,
+            )
+        }
+    }
+
+    @Test
+    fun `when points overview moved to its changed frame, later updates with that frame start nothing`() {
+        // GIVEN the camera moved to a changed points overview frame
+        enterPointsOverview()
+        val updatedCameraOptions = CameraOptions.Builder().zoom(5.0).build()
+        every { viewportData.cameraForPointsOverview } returns updatedCameraOptions
+        internalDataSourceObserverSlot.captured.viewportDataSourceUpdated(viewportData)
+        internalTransitionListenerSlot.captured.onAnimationStart(pointsOverviewAnimatorSet)
+        internalTransitionListenerSlot.captured.onAnimationEnd(pointsOverviewAnimatorSet)
+
+        // WHEN location updates arrive with the same frame
+        internalDataSourceObserverSlot.captured.viewportDataSourceUpdated(viewportData)
+        internalDataSourceObserverSlot.captured.viewportDataSourceUpdated(viewportData)
+
+        // THEN no further transition starts
+        verify(exactly = 1) { animatorsCreator.transitionToPointsOverview(updatedCameraOptions, any()) }
+        verify(exactly = 2) { pointsOverviewAnimatorSet.start() }
+        verifyNoFrameAnimationStarted()
+    }
+
+    @Test
+    fun `when points overview frame changes during the transition, camera moves to it when the transition ends`() {
+        // GIVEN a transition to points overview is in progress
+        navigationCamera.requestNavigationCameraToPointsOverview()
+        internalTransitionListenerSlot.captured.onAnimationStart(pointsOverviewAnimatorSet)
+        // AND its frame changed meanwhile
+        val updatedCameraOptions = CameraOptions.Builder().zoom(5.0).build()
+        every { viewportData.cameraForPointsOverview } returns updatedCameraOptions
+        internalDataSourceObserverSlot.captured.viewportDataSourceUpdated(viewportData)
+        verify(exactly = 0) { animatorsCreator.transitionToPointsOverview(updatedCameraOptions, any()) }
+
+        // WHEN the transition ends
+        internalTransitionListenerSlot.captured.onAnimationEnd(pointsOverviewAnimatorSet)
+
+        // THEN the camera transitions to the changed frame
+        verify(exactly = 1) {
+            animatorsCreator.transitionToPointsOverview(
+                updatedCameraOptions,
+                DEFAULT_STATE_TRANSITION_OPT,
+            )
+        }
+        verify(exactly = 2) { pointsOverviewAnimatorSet.start() }
+    }
+
+    @Test
+    fun `when points overview frame becomes empty, camera stays where it is`() {
+        // GIVEN
+        enterPointsOverview()
+        every { viewportData.cameraForPointsOverview } returns CameraOptions.Builder().build()
+
+        // WHEN
+        internalDataSourceObserverSlot.captured.viewportDataSourceUpdated(viewportData)
+
+        // THEN
+        verify(exactly = 1) { animatorsCreator.transitionToPointsOverview(any(), any()) }
+        verify(exactly = 1) { pointsOverviewAnimatorSet.start() }
+    }
+
+    @Test
+    fun `when route overview and points overview frame changes, no points overview transition`() {
+        // GIVEN
+        navigationCamera.requestNavigationCameraToOverview()
+        internalTransitionListenerSlot.captured.onAnimationStart(overviewAnimatorSet)
+        internalTransitionListenerSlot.captured.onAnimationEnd(overviewAnimatorSet)
+        every { viewportData.cameraForPointsOverview } returns CameraOptions.Builder().zoom(5.0).build()
+
+        // WHEN
+        internalDataSourceObserverSlot.captured.viewportDataSourceUpdated(viewportData)
+
+        // THEN
+        verify(exactly = 0) { animatorsCreator.transitionToPointsOverview(any(), any()) }
+    }
+
+    @Test
+    fun `when points overview frame changed and frame reset, instant transition`() {
+        // GIVEN
+        enterPointsOverview()
+        every { viewportData.cameraForPointsOverview } returns CameraOptions.Builder().zoom(5.0).build()
+
+        // WHEN
+        navigationCamera.resetFrame()
+
+        // THEN
+        verify(exactly = 1) { pointsOverviewAnimatorSet.makeInstant() }
+        verify(exactly = 2) { pointsOverviewAnimatorSet.start() }
+    }
+
     private fun enterPointsOverview() {
         navigationCamera.requestNavigationCameraToPointsOverview()
         internalTransitionListenerSlot.captured.onAnimationStart(pointsOverviewAnimatorSet)

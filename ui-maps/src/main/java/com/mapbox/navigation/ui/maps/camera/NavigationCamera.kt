@@ -252,6 +252,12 @@ internal constructor(
     // State transition options of the latest overview request, replayed when the overview properties changed
     private var overviewStateTransitionOptions = DEFAULT_STATE_TRANSITION_OPT
 
+    // State transition options of the latest points overview request, reused when its frame changes
+    private var pointsOverviewStateTransitionOptions = DEFAULT_STATE_TRANSITION_OPT
+
+    // The frame the latest points overview transition moves the camera to
+    private var pointsOverviewTransitionTarget: CameraOptions? = null
+
     private var lastCameraHintTime = 0L
     private var prevFollowingCameraForOverviewAnimationHint: CameraOptions? = null
 
@@ -610,6 +616,7 @@ internal constructor(
             TRANSITION_TO_POINTS_OVERVIEW,
             POINTS_OVERVIEW,
             -> {
+                pointsOverviewStateTransitionOptions = stateTransitionOptions
                 startAnimation(
                     getPointsOverviewTransition(
                         stateTransitionOptions,
@@ -628,6 +635,10 @@ internal constructor(
     ): FullAnimatorSet {
         val cameraForPointsOverview =
             viewportDataSource.getViewportData().cameraForPointsOverview
+        // Remembered so that viewport updates move the camera only when the points overview frame
+        // has changed, e.g. after new configuration with a padding change, so we don't restart the transition
+        // in [updateFrame], if camera options didn't change.
+        pointsOverviewTransitionTarget = cameraForPointsOverview
         val animators = if (cameraForPointsOverview.isEmpty) {
             noTransition("points overview")
         } else {
@@ -692,6 +703,7 @@ internal constructor(
             }
             POINTS_OVERVIEW -> {
                 setCameraAnimationHintWhileInOverview(viewportData.cameraForFollowing)
+                transitionToChangedPointsOverviewFrame(viewportData.cameraForPointsOverview, instant)
             }
 
             IDLE,
@@ -702,6 +714,27 @@ internal constructor(
                 // no impl
             }
         }
+    }
+
+    /**
+     * Moves the camera to the points overview frame when it differs from the frame the latest
+     * points overview transition moved to.
+     *
+     * Location updates leave the points overview frame unchanged: it depends only on its
+     * configuration, the points, the padding and the overrides. Viewport updates therefore start
+     * no animation unless that configuration changed, for example when the padding grows because
+     * a panel over the map is hidden. The camera then moves with a state transition, as for
+     * [requestNavigationCameraToPointsOverview]: a far jump animated with the frame animators
+     * zooms first and pans later. Called when a transition ends as well, so a change made during
+     * the transition still reaches the camera.
+     */
+    private fun transitionToChangedPointsOverviewFrame(frame: CameraOptions, instant: Boolean) {
+        if (frame.isEmpty || frame == pointsOverviewTransitionTarget) return
+        logI("Points overview frame changed, moving the camera to it", LOG_CATEGORY)
+        startAnimation(
+            getPointsOverviewTransition(pointsOverviewStateTransitionOptions, frameTransitionOptions),
+            instant,
+        )
     }
 
     /**
