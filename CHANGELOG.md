@@ -24,6 +24,11 @@
 - Fixed inconsistency between native and java route objects parsing for unrecognized properties.
 - `MapboxNavigationViewportDataSource` now treats a route from another directions response as a new route even when its geometry is the same as the current one, and rebuilds the framing data for it. Route progress updates for a route other than the one set with `onRouteChanged` are ignored on the same basis.
 - Reduced memory allocations and read time of routes when the native route object is enabled (`NavigationOptions.Builder.nativeRouteObject(true)`).
+## Navigation SDK Core Framework 3.35.5 - 09 December, 2026
+#### Features
+
+
+#### Bug fixes and improvements
 
 
 ### Mapbox dependencies
@@ -83,6 +88,11 @@ This release depends on, and has been tested with, the following Mapbox dependen
 
 
 #### Bug fixes and improvements
+- Mapbox Maps SDK `v11.35.5` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.5))
+- Mapbox Navigation Native `v324.35.5`
+- Mapbox Core Common `v24.35.5`
+- Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
+
 ## Navigation SDK Core Framework 3.35.4 - 03 December, 2026
 #### Features
 
