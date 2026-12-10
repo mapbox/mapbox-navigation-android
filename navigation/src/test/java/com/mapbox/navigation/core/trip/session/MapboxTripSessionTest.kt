@@ -87,6 +87,7 @@ import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import io.mockk.verifyOrder
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.InternalCoroutinesApi
@@ -237,6 +238,7 @@ class MapboxTripSessionTest {
             navigator,
             threadController,
             eHorizonSubscriptionManager,
+            locationsDispatcher = coroutineRule.testDispatcher,
         )
     }
 
@@ -420,31 +422,6 @@ class MapboxTripSessionTest {
     }
 
     @Test
-    fun locationBurstOnlyDeliversLatest() = coroutineRule.runBlockingTest {
-        tripSession.start(true)
-        val observer: LocationObserver = mockk(relaxUnitFun = true)
-        tripSession.registerLocationObserver(observer)
-
-        // Pause the dispatcher. Location updates will accumulate without being processed.
-        coroutineRule.testDispatcher.pauseDispatcher()
-
-        val burstLocations = (1..10).map { mockLocation() }
-        burstLocations.forEach { locationUpdateAnswers.invoke(it) }
-
-        coroutineRule.testDispatcher.resumeDispatcher()
-        parentJob.cancelAndJoin()
-
-        // The observer should only receive the last location, not all 10
-        verify(exactly = 1) { observer.onNewRawLocation(burstLocations.last()) }
-        burstLocations.dropLast(1).forEach {
-            verify(exactly = 0) { observer.onNewRawLocation(it) }
-        }
-        assertEquals(burstLocations.last(), tripSession.getRawLocation())
-
-        tripSession.stop()
-    }
-
-    @Test
     fun locationObserverImmediate() = coroutineRule.runBlockingTest {
         tripSession.start(true)
         val observer: LocationObserver = mockk(relaxUnitFun = true)
@@ -487,6 +464,47 @@ class MapboxTripSessionTest {
         locationUpdateAnswers.invoke(mockLocation())
         updateLocationAndJoin()
         coVerify { navigator.updateLocation(fixLocation) }
+        tripSession.stop()
+    }
+
+    @Test
+    fun locationPushDoesNotWaitForNavigatorCallback() = coroutineRule.runBlockingTest {
+        val pending = mutableListOf<CompletableDeferred<Boolean>>()
+        coEvery { navigator.updateLocation(any()) } coAnswers {
+            CompletableDeferred<Boolean>().also { pending.add(it) }.await()
+        }
+        tripSession.start(true)
+
+        locationUpdateAnswers.invoke(location)
+        locationUpdateAnswers.invoke(location)
+        locationUpdateAnswers.invoke(location)
+
+        // nothing processed yet, every location still reaches the navigator
+        coVerify(exactly = 3) { navigator.updateLocation(fixLocation) }
+        assertEquals(3, pending.size)
+        pending.forEach { it.complete(true) }
+        parentJob.cancelAndJoin()
+        tripSession.stop()
+    }
+
+    @Test
+    fun locationPushKeepsOrder() = coroutineRule.runBlockingTest {
+        val first: Location = mockLocation()
+        val second: Location = mockLocation()
+        val firstFix: FixLocation = mockk(relaxed = true)
+        val secondFix: FixLocation = mockk(relaxed = true)
+        every { first.toFixLocation() } returns firstFix
+        every { second.toFixLocation() } returns secondFix
+        tripSession.start(true)
+
+        locationUpdateAnswers.invoke(first)
+        locationUpdateAnswers.invoke(second)
+
+        coVerifyOrder {
+            navigator.updateLocation(firstFix)
+            navigator.updateLocation(secondFix)
+        }
+        parentJob.cancelAndJoin()
         tripSession.stop()
     }
 

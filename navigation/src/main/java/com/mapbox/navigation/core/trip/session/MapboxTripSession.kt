@@ -1,5 +1,6 @@
 package com.mapbox.navigation.core.trip.session
 
+import android.os.Handler
 import androidx.annotation.MainThread
 import androidx.annotation.VisibleForTesting
 import com.mapbox.annotation.MapboxExperimental
@@ -58,12 +59,12 @@ import com.mapbox.navigator.RoutesChangeInfo
 import com.mapbox.navigator.SetRoutesReason
 import com.mapbox.navigator.VoiceInstructionsAvailabilityObserver
 import com.mapbox.navigator.VoiceInstructionsCallback
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.TimeUnit
@@ -77,6 +78,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * @param tripSessionLocationEngine the location engine
  * @param navigator Native navigator
  * @param threadController controller for main/io jobs
+ * @param locationsDispatcher runs the work that pushes raw locations to the navigator; defaults
+ * to the location engine's thread, so that work does not compete with the main thread
  */
 @MainThread
 internal class MapboxTripSession(
@@ -86,6 +89,8 @@ internal class MapboxTripSession(
     private val navigator: MapboxNativeNavigator,
     private val threadController: ThreadController,
     private val eHorizonSubscriptionManager: EHorizonSubscriptionManager,
+    locationsDispatcher: CoroutineDispatcher =
+        Handler(tripSessionLocationEngine.handlerThread.looper).asCoroutineDispatcher(),
 ) : TripSession {
 
     private companion object {
@@ -281,6 +286,8 @@ internal class MapboxTripSession(
 
     private val mainJobController: JobControl = threadController.createMainScopeAndRootJob()
     private val ioJobController: JobControl = threadController.createIOScopeAndRootJob()
+    private val locationsJob = SupervisorJob()
+    private val locationsScope = CoroutineScope(locationsJob + locationsDispatcher)
 
     // the String is this observer's performance trace name, resolved once at registration
     // time (see locationObserverName) so it isn't recomputed on every dispatch
@@ -327,10 +334,7 @@ internal class MapboxTripSession(
 
     override var hadOffRouteDeviation: Boolean = false
 
-    // MutableStateFlow is used to ensure that observers receive only the latest location
-    // and location updates bursts (rapidly received large number of locations) are ignored
-    private val rawLocationState = MutableStateFlow<Location?>(null)
-    private var rawLocationJob: Job? = null
+    private var rawLocation: Location? = null
     override var zLevel: Int? = null
         private set
     private var routeProgress: RouteProgress? = null
@@ -347,22 +351,24 @@ internal class MapboxTripSession(
 
     // worker thread
     private val onRawLocationUpdate: (Location) -> Unit = { rawLocation ->
-        rawLocationState.value = rawLocation
-    }
-
-    private suspend fun publishRawLocation(rawLocation: Location) {
         val locationHash = rawLocation.hashCode()
-        locationObservers.forEach { (observer, _) -> observer.onNewRawLocation(rawLocation) }
-        val monotonicStart = System.nanoTime()
-        navigator.updateLocation(rawLocation.toFixLocation())
-        val diffMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - monotonicStart)
-        logD(
-            "updateRawLocation; system elapsed time: ${System.nanoTime()}; " +
-                "location ($locationHash) elapsed time: " +
-                "${rawLocation.monotonicTimestamp}," +
-                "notify NN for $diffMillis ms",
-            LOG_CATEGORY,
-        )
+        mainJobController.scope.launch {
+            this@MapboxTripSession.rawLocation = rawLocation
+            locationObservers.forEach { (observer, _) -> observer.onNewRawLocation(rawLocation) }
+        }
+        // one coroutine per location: the next location does not wait for the previous one
+        locationsScope.launch {
+            val monotonicStart = System.nanoTime()
+            navigator.updateLocation(rawLocation.toFixLocation())
+            val diffMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - monotonicStart)
+            logD(
+                "updateRawLocation; system elapsed time: ${System.nanoTime()}; " +
+                    "location ($locationHash) elapsed time: " +
+                    "${rawLocation.monotonicTimestamp}," +
+                    "notify NN for $diffMillis ms",
+                LOG_CATEGORY,
+            )
+        }
     }
 
     @OptIn(MapboxExperimental::class)
@@ -379,7 +385,7 @@ internal class MapboxTripSession(
     /**
      * Return raw location
      */
-    override fun getRawLocation() = rawLocationState.value
+    override fun getRawLocation() = rawLocation
 
     /**
      * Provide route progress
@@ -403,10 +409,6 @@ internal class MapboxTripSession(
                 tripService.startService()
             }
             state = TripSessionState.STARTED
-            rawLocationJob = rawLocationState
-                .filterNotNull()
-                .onEach { publishRawLocation(it) }
-                .launchIn(mainJobController.scope)
         }
         tripSessionLocationEngine.startLocationUpdates(withReplayEnabled, onRawLocationUpdate)
     }
@@ -452,8 +454,7 @@ internal class MapboxTripSession(
         navigator.removeNavigatorObserver(navigatorObserver)
         tripService.stopService()
         tripSessionLocationEngine.stopLocationUpdates()
-        rawLocationJob?.cancel()
-        rawLocationJob = null
+        locationsJob.cancelChildren()
         mainJobController.job.cancelChildren()
         ioJobController.job.cancelChildren()
         reset()
@@ -463,7 +464,7 @@ internal class MapboxTripSession(
     private fun reset() {
         updateLegIndexJob?.cancel()
         locationMatcherResult = null
-        rawLocationState.value = null
+        rawLocation = null
         zLevel = null
         routeProgress = null
         isOffRoute = false
@@ -478,7 +479,7 @@ internal class MapboxTripSession(
         locationObservers.add(
             locationObserver to locationObserverName(locationObserver),
         )
-        rawLocationState.value?.let { locationObserver.onNewRawLocation(it) }
+        rawLocation?.let { locationObserver.onNewRawLocation(it) }
         locationMatcherResult?.let { locationObserver.onNewLocationMatcherResult(it) }
     }
 

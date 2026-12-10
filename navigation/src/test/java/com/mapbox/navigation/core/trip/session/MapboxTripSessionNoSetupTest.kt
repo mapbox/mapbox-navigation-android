@@ -581,7 +581,8 @@ private fun buildTripSession(
     val directionsSession: DirectionsSession = mockk(relaxUnitFun = true)
 
     val parentJob = SupervisorJob()
-    val testScope = CoroutineScope(parentJob + TestCoroutineDispatcher())
+    val testDispatcher = TestCoroutineDispatcher()
+    val testScope = CoroutineScope(parentJob + testDispatcher)
     val threadController = spyk<ThreadController>()
     every { threadController.createMainScopeAndRootJob() } returns JobControl(parentJob, testScope)
 
@@ -600,6 +601,7 @@ private fun buildTripSession(
         nativeNavigator,
         threadController,
         eHorizonSubscriptionManager = mockk(relaxed = true),
+        locationsDispatcher = testDispatcher,
     )
 }
 

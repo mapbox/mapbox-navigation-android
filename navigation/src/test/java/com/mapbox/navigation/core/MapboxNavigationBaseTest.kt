@@ -368,7 +368,7 @@ internal open class MapboxNavigationBaseTest {
             NavigationComponentProvider.createTripService(
                 applicationContext,
                 any(),
-                threadController,
+                any(),
             )
         } returns tripService
     }
@@ -384,7 +384,7 @@ internal open class MapboxNavigationBaseTest {
                 directionsSession = directionsSession,
                 tripSessionLocationEngine = tripSessionLocationEngine,
                 navigator = navigator,
-                threadController,
+                threadController = any(),
             )
         } returns tripSession
         every { tripSession.getRouteProgress() } returns routeProgress
