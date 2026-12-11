@@ -26,14 +26,21 @@ object CarManeuverMapper {
      * Maps the [routeProgress] to a [Trip]. The destination is named after the final waypoint of
      * the route. This overload has no Context to read string resources, so a route without a
      * destination name falls back to the English "Destination".
+     *
+     * @param distanceFormatter formats the step and destination distances. Pass
+     * [com.mapbox.navigation.ui.androidauto.MapboxCarContext.distanceFormatter] to format the same
+     * way the SDK screens do, including a formatter set with
+     * [com.mapbox.navigation.ui.androidauto.MapboxCarOptions.Customization.distanceFormatter].
      */
     fun from(
         routeProgress: RouteProgress,
         maneuverApi: MapboxManeuverApi,
+        distanceFormatter: CarDistanceFormatter,
     ): Trip {
         return from(
             routeProgress,
             maneuverApi,
+            distanceFormatter,
             destinationName(routeProgress) ?: DEFAULT_DESTINATION_NAME,
         )
     }
@@ -45,6 +52,7 @@ object CarManeuverMapper {
     internal fun from(
         routeProgress: RouteProgress,
         maneuverApi: MapboxManeuverApi,
+        distanceFormatter: CarDistanceFormatter,
         destinationName: String,
     ): Trip {
         val maneuvers = maneuverApi.getManeuvers(routeProgress)
@@ -52,8 +60,11 @@ object CarManeuverMapper {
         val step = Step.Builder().setManeuver(maneuver).build()
 
         return Trip.Builder()
-            .addStep(step, currentStepTravelEstimate(routeProgress))
-            .addDestination(destination(destinationName), destinationTravelEstimate(routeProgress))
+            .addStep(step, currentStepTravelEstimate(routeProgress, distanceFormatter))
+            .addDestination(
+                destination(destinationName),
+                destinationTravelEstimate(routeProgress, distanceFormatter),
+            )
             .build()
     }
 
@@ -73,19 +84,25 @@ object CarManeuverMapper {
             ?.takeIf { it.isNotBlank() }
     }
 
-    private fun currentStepTravelEstimate(routeProgress: RouteProgress): TravelEstimate {
+    private fun currentStepTravelEstimate(
+        routeProgress: RouteProgress,
+        distanceFormatter: CarDistanceFormatter,
+    ): TravelEstimate {
         val stepProgress = routeProgress.currentLegProgress?.currentStepProgress
-            ?: return destinationTravelEstimate(routeProgress)
+            ?: return destinationTravelEstimate(routeProgress, distanceFormatter)
 
         return TravelEstimate.Builder(
-            CarDistanceFormatter.carDistance(stepProgress.distanceRemaining.toDouble()),
+            distanceFormatter.carDistance(stepProgress.distanceRemaining.toDouble()),
             arrivalTime(stepProgress.durationRemaining),
         ).setRemainingTimeSeconds(remainingTimeSeconds(stepProgress.durationRemaining)).build()
     }
 
-    private fun destinationTravelEstimate(routeProgress: RouteProgress): TravelEstimate {
+    private fun destinationTravelEstimate(
+        routeProgress: RouteProgress,
+        distanceFormatter: CarDistanceFormatter,
+    ): TravelEstimate {
         return TravelEstimate.Builder(
-            CarDistanceFormatter.carDistance(routeProgress.distanceRemaining.toDouble()),
+            distanceFormatter.carDistance(routeProgress.distanceRemaining.toDouble()),
             arrivalTime(routeProgress.durationRemaining),
         ).setRemainingTimeSeconds(remainingTimeSeconds(routeProgress.durationRemaining)).build()
     }

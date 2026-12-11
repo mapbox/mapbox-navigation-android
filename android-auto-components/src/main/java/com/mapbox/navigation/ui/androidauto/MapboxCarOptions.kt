@@ -6,6 +6,8 @@ import com.mapbox.navigation.ui.androidauto.action.MapboxScreenActionStripProvid
 import com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackOptions
 import com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackPollProvider
 import com.mapbox.navigation.ui.androidauto.feedback.ui.CarFeedbackOption
+import com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter
+import com.mapbox.navigation.ui.androidauto.navigation.MapboxCarDistanceFormatter
 import com.mapbox.navigation.ui.androidauto.navigation.speedlimit.SpeedLimitOptions
 import com.mapbox.navigation.ui.androidauto.notification.MapboxCarNotification
 import com.mapbox.navigation.ui.androidauto.notification.MapboxCarNotificationOptions
@@ -102,6 +104,15 @@ class MapboxCarOptions {
         private set
 
     /**
+     * Formats the distances shown in the car, or null to use a [MapboxCarDistanceFormatter] set
+     * up with [com.mapbox.navigation.base.options.NavigationOptions.distanceFormatterOptions].
+     *
+     * @see MapboxCarContext.distanceFormatter
+     */
+    var distanceFormatter: CarDistanceFormatter? = null
+        private set
+
+    /**
      * Apply the desired customization.
      */
     @OptIn(ExperimentalPreviewMapboxNavigationAPI::class)
@@ -118,6 +129,7 @@ class MapboxCarOptions {
         customization.settingsTemplateProvider?.also { this.settingsTemplateProvider = it }
         customization.searchMode?.also { this.searchMode = it }
         customization.frameFavoritesOnMap?.also { this.frameFavoritesOnMap = it }
+        customization.distanceFormatter?.also { this.distanceFormatter = it }
     }
 
     /**
@@ -190,5 +202,11 @@ class MapboxCarOptions {
          */
         @ExperimentalPreviewMapboxNavigationAPI
         var searchMode: CarSearchMode? = null
+
+        /**
+         * Modify how distances are formatted, for example in maneuvers, travel estimates,
+         * route previews and search results.
+         */
+        var distanceFormatter: CarDistanceFormatter? = null
     }
 }

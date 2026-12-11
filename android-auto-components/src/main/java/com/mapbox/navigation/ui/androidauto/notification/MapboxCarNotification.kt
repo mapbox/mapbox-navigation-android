@@ -17,6 +17,7 @@ import com.mapbox.navigation.core.lifecycle.MapboxNavigationObserver
 import com.mapbox.navigation.core.trip.session.NavigationSessionState
 import com.mapbox.navigation.core.trip.session.NavigationSessionStateObserver
 import com.mapbox.navigation.core.trip.session.RouteProgressObserver
+import com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter
 
 /**
  * Register this observer using [MapboxNavigationApp.registerObserver]. As long as it is
@@ -29,6 +30,9 @@ class MapboxCarNotification internal constructor(
     private val idleExtenderUpdater: IdleExtenderUpdater,
     private val freeDriveExtenderUpdater: FreeDriveExtenderUpdater,
     private val activeGuidanceExtenderUpdater: ActiveGuidanceExtenderUpdater,
+    // Formats the remaining distance shown in the notification. When null, the distance is
+    // formatted with the NavigationOptions of the attached MapboxNavigation.
+    private val carDistanceFormatter: CarDistanceFormatter? = null,
 ) : MapboxNavigationObserver {
 
     /**
@@ -68,6 +72,8 @@ class MapboxCarNotification internal constructor(
 
     // The formatters come from NavigationOptions, which don't change for a MapboxNavigation
     // instance, so they are created once per attach instead of once per notification update.
+    // A [carDistanceFormatter] reads its own configuration on every call, so wrapping it once
+    // per attach still follows later customizations.
     private var distanceFormatter: DistanceFormatter? = null
     private var timeFormatter: TimeFormatter? = null
     private val color: CarColor by lazy {
@@ -101,7 +107,9 @@ class MapboxCarNotification internal constructor(
     override fun onAttached(mapboxNavigation: MapboxNavigation) {
         val navigationOptions = mapboxNavigation.navigationOptions
         synchronized(lock) {
-            distanceFormatter = MapboxDistanceFormatter(navigationOptions.distanceFormatterOptions)
+            distanceFormatter = carDistanceFormatter
+                ?.let { formatter -> DistanceFormatter(formatter::formatDistance) }
+                ?: MapboxDistanceFormatter(navigationOptions.distanceFormatterOptions)
             timeFormatter = navigationOptions.timeFormatter
         }
         mapboxNavigation.registerNavigationSessionStateObserver(navigationSessionStateObserver)

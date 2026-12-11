@@ -19,20 +19,23 @@ internal class CarNavigationInfoServices {
 
     fun carNavigationEtaMapper(
         carContext: CarContext,
+        distanceFormatter: CarDistanceFormatter,
     ): CarNavigationEtaMapper {
         val mapboxTripProgressApi = mapboxTripProgressApi(carContext)
-        return CarNavigationEtaMapper(mapboxTripProgressApi)
+        return CarNavigationEtaMapper(mapboxTripProgressApi, distanceFormatter)
     }
 
     fun carNavigationInfoMapper(
         carContext: CarContext,
         mapboxNavigation: MapboxNavigation,
+        distanceFormatter: CarDistanceFormatter,
     ): CarNavigationInfoMapper {
         return CarNavigationInfoMapper(
             mapboxNavigation.navigationOptions.applicationContext,
             CarManeuverInstructionRenderer(),
             CarManeuverIconRenderer(CarManeuverIconOptions.Builder(carContext).build()),
             CarLanesImageRenderer(carContext),
+            distanceFormatter,
         )
     }
 

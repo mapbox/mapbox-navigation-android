@@ -7,11 +7,7 @@ import com.mapbox.navigation.tripdata.progress.api.MapboxTripProgressApi
 import com.mapbox.navigation.tripdata.progress.model.TripProgressUpdateValue
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
-import io.mockk.unmockkAll
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,19 +15,11 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class CarNavigationEtaMapperTest {
 
-    @Before
-    fun setup() {
-        mockkStatic(CarDistanceFormatter::class)
-    }
-
-    @After
-    fun teardown() {
-        unmockkAll()
-    }
+    private val distanceFormatter = mockk<CarDistanceFormatter>()
 
     @Test
     fun from() {
-        every { CarDistanceFormatter.carDistance(any()) } returns mockk {
+        every { distanceFormatter.carDistance(any()) } returns mockk {
             every { displayDistance } returns 50.0
         }
         val routeProgress = mockk<RouteProgress>()
@@ -44,7 +32,7 @@ class CarNavigationEtaMapperTest {
         val tripProgressApi = mockk<MapboxTripProgressApi> {
             every { getTripProgress(routeProgress) } returns updateValue
         }
-        val mapper = CarNavigationEtaMapper(tripProgressApi)
+        val mapper = CarNavigationEtaMapper(tripProgressApi, distanceFormatter)
 
         val result = mapper.getDestinationTravelEstimate(routeProgress)
 
@@ -58,6 +46,7 @@ class CarNavigationEtaMapperTest {
         val routeProgress = mockk<RouteProgress>()
         val mapper = CarNavigationEtaMapper(
             tripProgressApi(currentLegTimeRemaining = 300.0, totalTimeRemaining = 1800.0),
+            distanceFormatter,
         )
 
         val result = mapper.getDestinationTravelEstimate(routeProgress)
@@ -70,6 +59,7 @@ class CarNavigationEtaMapperTest {
         val routeProgress = mockk<RouteProgress>()
         val mapper = CarNavigationEtaMapper(
             tripProgressApi(currentLegTimeRemaining = 300.0, totalTimeRemaining = Double.NaN),
+            distanceFormatter,
         )
 
         val result = mapper.getDestinationTravelEstimate(routeProgress)
@@ -81,7 +71,7 @@ class CarNavigationEtaMapperTest {
         currentLegTimeRemaining: Double,
         totalTimeRemaining: Double,
     ): MapboxTripProgressApi {
-        every { CarDistanceFormatter.carDistance(any()) } returns Distance.create(
+        every { distanceFormatter.carDistance(any()) } returns Distance.create(
             1.0,
             Distance.UNIT_KILOMETERS,
         )

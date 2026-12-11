@@ -78,7 +78,8 @@ internal class MapboxNavigationScreen @UiThread constructor(
     )
     private val carRoadLabelRenderer = CarRoadLabelRenderer()
     private val carMarkers = CarActiveGuidanceMarkers(routesProvider)
-    private val navigationInfoProvider = CarNavigationInfoProvider()
+    private val navigationInfoProvider =
+        CarNavigationInfoProvider(mapboxCarContext.distanceFormatter)
     private val mapActionStripBuilder = MapboxMapActionStrip(this, carNavigationCamera)
     private val carArrivalTrigger = CarArrivalTrigger()
     private val mapObservers: List<MapboxCarMapObserver> = listOf(
@@ -349,7 +350,7 @@ internal class MapboxNavigationScreen @UiThread constructor(
             navigateActionTitle = carContext.getString(
                 R.string.car_action_preview_navigate_button,
             ),
-            formatDistance = CarDistanceFormatter::formatDistance,
+            formatDistance = mapboxCarContext.distanceFormatter::formatDistance,
             onRouteSelected = routesProvider::selectRoute,
             onNavigate = routesProvider::startNavigation,
             navigateActionIcon = CarIcon.Builder(

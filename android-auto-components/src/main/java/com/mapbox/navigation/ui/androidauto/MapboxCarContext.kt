@@ -7,13 +7,18 @@ import androidx.car.app.navigation.NavigationManager
 import androidx.lifecycle.Lifecycle
 import com.mapbox.maps.extension.androidauto.MapboxCarMap
 import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
+import com.mapbox.navigation.base.formatter.DistanceFormatterOptions
+import com.mapbox.navigation.base.options.NavigationOptions
 import com.mapbox.navigation.core.MapboxNavigation
 import com.mapbox.navigation.core.lifecycle.MapboxNavigationApp
 import com.mapbox.navigation.ui.androidauto.internal.context.MapboxCarContextOwner
 import com.mapbox.navigation.ui.androidauto.internal.context.attachWhileCreated
 import com.mapbox.navigation.ui.androidauto.internal.context.mapboxCarNavigationService
 import com.mapbox.navigation.ui.androidauto.internal.context.mapboxCarService
+import com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter
+import com.mapbox.navigation.ui.androidauto.navigation.MapboxCarDistanceFormatter
 import com.mapbox.navigation.ui.androidauto.navigation.MapboxCarNavigationManager
+import com.mapbox.navigation.ui.androidauto.navigation.OptionsCarDistanceFormatter
 import com.mapbox.navigation.ui.androidauto.notification.ActiveGuidanceExtenderUpdater
 import com.mapbox.navigation.ui.androidauto.notification.FreeDriveExtenderUpdater
 import com.mapbox.navigation.ui.androidauto.notification.IdleExtenderUpdater
@@ -66,6 +71,16 @@ class MapboxCarContext(
     }
 
     /**
+     * Formats distances with [MapboxCarOptions.distanceFormatter]. When none is set, uses a
+     * [MapboxCarDistanceFormatter] with the [NavigationOptions.distanceFormatterOptions] of the
+     * current [MapboxNavigation], or with the defaults for the [carContext] before one is set up.
+     */
+    val distanceFormatter: CarDistanceFormatter = OptionsCarDistanceFormatter(options) {
+        MapboxNavigationApp.current()?.navigationOptions?.distanceFormatterOptions
+            ?: DistanceFormatterOptions.Builder(carContext).build()
+    }
+
+    /**
      * Control the screens shown with the [MapboxScreenManager].
      */
     val mapboxScreenManager = MapboxScreenManager(carContextOwner)
@@ -80,7 +95,7 @@ class MapboxCarContext(
      */
     @OptIn(ExperimentalPreviewMapboxNavigationAPI::class)
     val mapboxNavigationManager by mapboxCarNavigationService("MapboxCarNavigationManager") {
-        MapboxCarNavigationManager(carContext) {
+        MapboxCarNavigationManager(carContext, distanceFormatter) {
             stopNavigationFromCarHost(MapboxNavigationApp.current())
         }
     }
@@ -97,6 +112,7 @@ class MapboxCarContext(
             IdleExtenderUpdater(carContext),
             FreeDriveExtenderUpdater(carContext),
             ActiveGuidanceExtenderUpdater(carContext),
+            distanceFormatter,
         )
     }
 

@@ -19,7 +19,6 @@ import com.mapbox.navigation.ui.androidauto.internal.extensions.addBackPressedHa
 import com.mapbox.navigation.ui.androidauto.internal.logAndroidAuto
 import com.mapbox.navigation.ui.androidauto.internal.logAndroidAutoFailure
 import com.mapbox.navigation.ui.androidauto.internal.rowTitle
-import com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter
 import com.mapbox.navigation.ui.androidauto.screenmanager.MapboxScreen
 import com.mapbox.search.result.SearchResult
 import com.mapbox.search.result.SearchSuggestion
@@ -168,8 +167,7 @@ internal class PlaceSearchScreen @UiThread constructor(
 
     private fun formatDistance(searchSuggestion: SearchSuggestion): CharSequence {
         val distanceMeters = searchSuggestion.distanceMeters ?: return ""
-        // No distance before MapboxNavigation is attached, as the units aren't known yet.
-        return CarDistanceFormatter.formatDistanceOrNull(distanceMeters) ?: ""
+        return searchCarContext.mapboxCarContext.distanceFormatter.formatDistance(distanceMeters)
     }
 
     private fun onClickSearch(searchSuggestion: SearchSuggestion) {

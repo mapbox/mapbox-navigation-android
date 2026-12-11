@@ -5,6 +5,7 @@ package com.mapbox.navigation.ui.androidauto {
     ctor public MapboxCarContext(androidx.lifecycle.Lifecycle lifecycle, com.mapbox.maps.extension.androidauto.MapboxCarMap mapboxCarMap);
     method public com.mapbox.navigation.ui.androidauto.MapboxCarContext customize(kotlin.jvm.functions.Function1<? super com.mapbox.navigation.ui.androidauto.MapboxCarOptions.Customization,kotlin.Unit> action);
     method public androidx.car.app.CarContext getCarContext();
+    method public com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter getDistanceFormatter();
     method public androidx.lifecycle.Lifecycle getLifecycle();
     method public com.mapbox.maps.extension.androidauto.MapboxCarMap getMapboxCarMap();
     method public com.mapbox.navigation.ui.androidauto.settings.MapboxCarStorage getMapboxCarStorage();
@@ -13,6 +14,7 @@ package com.mapbox.navigation.ui.androidauto {
     method public com.mapbox.navigation.ui.androidauto.MapboxCarOptions getOptions();
     method public com.mapbox.navigation.ui.androidauto.preview.CarRoutePreviewRequest getRoutePreviewRequest();
     property public final androidx.car.app.CarContext carContext;
+    property public final com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter distanceFormatter;
     property public final androidx.lifecycle.Lifecycle lifecycle;
     property public final com.mapbox.maps.extension.androidauto.MapboxCarMap mapboxCarMap;
     property public final com.mapbox.navigation.ui.androidauto.settings.MapboxCarStorage mapboxCarStorage;
@@ -28,6 +30,7 @@ package com.mapbox.navigation.ui.androidauto {
     method public com.mapbox.navigation.ui.androidauto.action.MapboxScreenActionStripProvider getActionStripProvider();
     method public com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackOptions getCarFeedbackOptions();
     method @Deprecated public com.mapbox.navigation.ui.androidauto.search.CarPlaceSearchOptions getCarPlaceSearchOptions();
+    method public com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter? getDistanceFormatter();
     method public com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackPollProvider getFeedbackPollProvider();
     method public boolean getFrameFavoritesOnMap();
     method public com.mapbox.navigation.ui.androidauto.notification.MapboxCarNotificationOptions getNotificationOptions();
@@ -39,6 +42,7 @@ package com.mapbox.navigation.ui.androidauto {
     property public final com.mapbox.navigation.ui.androidauto.action.MapboxScreenActionStripProvider actionStripProvider;
     property public final com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackOptions carFeedbackOptions;
     property @Deprecated public final com.mapbox.navigation.ui.androidauto.search.CarPlaceSearchOptions carPlaceSearchOptions;
+    property public final com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter? distanceFormatter;
     property public final com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackPollProvider feedbackPollProvider;
     property public final boolean frameFavoritesOnMap;
     property public final com.mapbox.navigation.ui.androidauto.notification.MapboxCarNotificationOptions notificationOptions;
@@ -53,6 +57,7 @@ package com.mapbox.navigation.ui.androidauto {
     ctor public MapboxCarOptions.Customization();
     method public com.mapbox.navigation.ui.androidauto.action.MapboxScreenActionStripProvider? getActionsStripProvider();
     method public com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackOptions? getCarFeedbackOptions();
+    method public com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter? getDistanceFormatter();
     method public com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackPollProvider? getFeedbackPollProvider();
     method public Boolean? getFrameFavoritesOnMap();
     method public com.mapbox.navigation.ui.androidauto.notification.MapboxCarNotificationOptions? getNotificationOptions();
@@ -64,6 +69,7 @@ package com.mapbox.navigation.ui.androidauto {
     method public com.mapbox.navigation.ui.androidauto.navigation.speedlimit.SpeedLimitOptions? getSpeedLimitOptions();
     method public void setActionsStripProvider(com.mapbox.navigation.ui.androidauto.action.MapboxScreenActionStripProvider?);
     method public void setCarFeedbackOptions(com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackOptions?);
+    method public void setDistanceFormatter(com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter?);
     method public void setFeedbackPollProvider(com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackPollProvider?);
     method public void setFrameFavoritesOnMap(Boolean?);
     method public void setNotificationOptions(com.mapbox.navigation.ui.androidauto.notification.MapboxCarNotificationOptions?);
@@ -75,6 +81,7 @@ package com.mapbox.navigation.ui.androidauto {
     method public void setSpeedLimitOptions(com.mapbox.navigation.ui.androidauto.navigation.speedlimit.SpeedLimitOptions?);
     property public final com.mapbox.navigation.ui.androidauto.action.MapboxScreenActionStripProvider? actionsStripProvider;
     property public final com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackOptions? carFeedbackOptions;
+    property public final com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter? distanceFormatter;
     property public final com.mapbox.navigation.ui.androidauto.feedback.core.CarFeedbackPollProvider? feedbackPollProvider;
     property public final Boolean? frameFavoritesOnMap;
     property public final com.mapbox.navigation.ui.androidauto.notification.MapboxCarNotificationOptions? notificationOptions;
@@ -344,10 +351,15 @@ package com.mapbox.navigation.ui.androidauto.navigation {
     enum_constant public static final com.mapbox.navigation.ui.androidauto.navigation.CarCameraMode OVERVIEW;
   }
 
-  public final class CarDistanceFormatter {
-    method public static androidx.car.app.model.Distance carDistance(double distanceMeters);
-    method public static android.text.SpannableString formatDistance(double distance);
-    field public static final com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter INSTANCE;
+  public interface CarDistanceFormatter {
+    method public androidx.car.app.model.Distance carDistance(double distanceMeters);
+    method public android.text.SpannableString formatDistance(double distanceMeters);
+    field public static final com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter.Companion Companion;
+  }
+
+  public static final class CarDistanceFormatter.Companion {
+    method @Deprecated public androidx.car.app.model.Distance carDistance(double distanceMeters);
+    method @Deprecated public android.text.SpannableString formatDistance(double distance);
   }
 
   public final class CarLocationsOverviewCamera implements com.mapbox.maps.extension.androidauto.MapboxCarMapObserver {
@@ -373,7 +385,7 @@ package com.mapbox.navigation.ui.androidauto.navigation {
   }
 
   public final class CarNavigationEtaMapper {
-    ctor public CarNavigationEtaMapper(com.mapbox.navigation.tripdata.progress.api.MapboxTripProgressApi tripProgressApi);
+    ctor public CarNavigationEtaMapper(com.mapbox.navigation.tripdata.progress.api.MapboxTripProgressApi tripProgressApi, com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter distanceFormatter);
     method public androidx.car.app.navigation.model.TravelEstimate getDestinationTravelEstimate(com.mapbox.navigation.base.trip.model.RouteProgress routeProgress);
   }
 
@@ -385,13 +397,13 @@ package com.mapbox.navigation.ui.androidauto.navigation {
   }
 
   public final class CarNavigationInfoMapper {
-    ctor public CarNavigationInfoMapper(android.content.Context context, com.mapbox.navigation.ui.androidauto.navigation.maneuver.CarManeuverInstructionRenderer carManeuverInstructionRenderer, com.mapbox.navigation.ui.androidauto.navigation.maneuver.CarManeuverIconRenderer carManeuverIconRenderer, com.mapbox.navigation.ui.androidauto.navigation.lanes.CarLanesImageRenderer carLanesImageGenerator);
+    ctor public CarNavigationInfoMapper(android.content.Context context, com.mapbox.navigation.ui.androidauto.navigation.maneuver.CarManeuverInstructionRenderer carManeuverInstructionRenderer, com.mapbox.navigation.ui.androidauto.navigation.maneuver.CarManeuverIconRenderer carManeuverIconRenderer, com.mapbox.navigation.ui.androidauto.navigation.lanes.CarLanesImageRenderer carLanesImageGenerator, com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter distanceFormatter);
     method public androidx.car.app.navigation.model.NavigationTemplate.NavigationInfo? mapNavigationInfo(com.mapbox.bindgen.Expected<com.mapbox.navigation.tripdata.maneuver.model.ManeuverError,java.util.List<com.mapbox.navigation.tripdata.maneuver.model.Maneuver>> expectedManeuvers, java.util.List<? extends com.mapbox.navigation.tripdata.shield.model.RouteShield> routeShields, com.mapbox.navigation.base.trip.model.RouteProgress routeProgress, com.mapbox.navigation.ui.maps.guidance.junction.model.JunctionValue? junctionValue = null);
     method public androidx.car.app.navigation.model.NavigationTemplate.NavigationInfo? mapNavigationInfo(com.mapbox.bindgen.Expected<com.mapbox.navigation.tripdata.maneuver.model.ManeuverError,java.util.List<com.mapbox.navigation.tripdata.maneuver.model.Maneuver>> expectedManeuvers, java.util.List<? extends com.mapbox.navigation.tripdata.shield.model.RouteShield> routeShields, com.mapbox.navigation.base.trip.model.RouteProgress routeProgress);
   }
 
   public final class CarNavigationInfoProvider implements com.mapbox.maps.extension.androidauto.MapboxCarMapObserver {
-    ctor public CarNavigationInfoProvider();
+    ctor public CarNavigationInfoProvider(com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter distanceFormatter);
     method public kotlinx.coroutines.flow.StateFlow<com.mapbox.navigation.ui.androidauto.navigation.CarNavigationInfo> getCarNavigationInfo();
     method public com.mapbox.navigation.ui.androidauto.navigation.CarNavigationInfoProvider invalidateOnChange(androidx.car.app.Screen screen);
     method public androidx.car.app.navigation.model.NavigationTemplate.Builder setNavigationInfo(androidx.car.app.navigation.model.NavigationTemplate.Builder builder);
@@ -415,8 +427,16 @@ package com.mapbox.navigation.ui.androidauto.navigation {
     property public final String userId;
   }
 
+  public final class MapboxCarDistanceFormatter implements com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter {
+    ctor public MapboxCarDistanceFormatter(com.mapbox.navigation.base.formatter.DistanceFormatterOptions distanceFormatterOptions);
+    method public androidx.car.app.model.Distance carDistance(double distanceMeters);
+    method public android.text.SpannableString formatDistance(double distanceMeters);
+    method public com.mapbox.navigation.base.formatter.DistanceFormatterOptions getDistanceFormatterOptions();
+    property public final com.mapbox.navigation.base.formatter.DistanceFormatterOptions distanceFormatterOptions;
+  }
+
   public final class MapboxCarNavigationManager implements com.mapbox.navigation.core.lifecycle.MapboxNavigationObserver {
-    ctor @com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI public MapboxCarNavigationManager(androidx.car.app.CarContext carContext, kotlin.jvm.functions.Function0<kotlin.Unit> onStopNavigation);
+    ctor @com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI public MapboxCarNavigationManager(androidx.car.app.CarContext carContext, com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter distanceFormatter, kotlin.jvm.functions.Function0<kotlin.Unit> onStopNavigation);
     method public kotlinx.coroutines.flow.StateFlow<java.lang.Boolean> getAutoDriveEnabledFlow();
     method public void onAttached(com.mapbox.navigation.core.MapboxNavigation mapboxNavigation);
     method public void onDetached(com.mapbox.navigation.core.MapboxNavigation mapboxNavigation);
@@ -519,7 +539,7 @@ package com.mapbox.navigation.ui.androidauto.navigation.maneuver {
   }
 
   public final class CarManeuverMapper {
-    method public androidx.car.app.navigation.model.Trip from(com.mapbox.navigation.base.trip.model.RouteProgress routeProgress, com.mapbox.navigation.tripdata.maneuver.api.MapboxManeuverApi maneuverApi);
+    method public androidx.car.app.navigation.model.Trip from(com.mapbox.navigation.base.trip.model.RouteProgress routeProgress, com.mapbox.navigation.tripdata.maneuver.api.MapboxManeuverApi maneuverApi, com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter distanceFormatter);
     method public androidx.car.app.navigation.model.Maneuver.Builder from(com.mapbox.bindgen.Expected<com.mapbox.navigation.tripdata.maneuver.model.ManeuverError,java.util.List<com.mapbox.navigation.tripdata.maneuver.model.Maneuver>> exp);
     method public androidx.car.app.navigation.model.Maneuver.Builder from(String? maneuverType, String? maneuverModifier, Double? degrees = null, String? drivingSide = null, Integer? roundaboutExitNumber = null);
     field public static final com.mapbox.navigation.ui.androidauto.navigation.maneuver.CarManeuverMapper INSTANCE;

@@ -39,12 +39,20 @@ import kotlinx.coroutines.flow.onEach
 class CarNavigationInfoProvider
 @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
 internal constructor(
+    private val distanceFormatter: CarDistanceFormatter,
     private val services: CarNavigationInfoServices,
 ) : MapboxCarMapObserver {
     /**
      * Public constructor and the internal constructor is for unit testing.
+     *
+     * @param distanceFormatter formats the step and destination distances. Pass
+     * [com.mapbox.navigation.ui.androidauto.MapboxCarContext.distanceFormatter] to format the same
+     * way the SDK screens do, including a formatter set with
+     * [com.mapbox.navigation.ui.androidauto.MapboxCarOptions.Customization.distanceFormatter].
      */
-    constructor() : this(CarNavigationInfoServices())
+    constructor(
+        distanceFormatter: CarDistanceFormatter,
+    ) : this(distanceFormatter, CarNavigationInfoServices())
 
     private val mapUserStyleObserver = services.mapUserStyleObserver()
     private val routeProgressObserver = RouteProgressObserver(this::onRouteProgress)
@@ -129,8 +137,12 @@ internal constructor(
         val carContext = carContext!!
         maneuverApi = services.maneuverApi(mapboxNavigation)
         junctionApi = services.junctionApi()
-        navigationEtaMapper = services.carNavigationEtaMapper(carContext)
-        navigationInfoMapper = services.carNavigationInfoMapper(carContext, mapboxNavigation)
+        navigationEtaMapper = services.carNavigationEtaMapper(carContext, distanceFormatter)
+        navigationInfoMapper = services.carNavigationInfoMapper(
+            carContext,
+            mapboxNavigation,
+            distanceFormatter,
+        )
         mapboxNavigation.registerRouteProgressObserver(routeProgressObserver)
         mapboxNavigation.registerBannerInstructionsObserver(bannerInstructionsObserver)
     }

@@ -10,10 +10,11 @@ import com.mapbox.turf.TurfConstants
 import java.util.Locale
 
 /**
- * Internal class to make the object [CarDistanceFormatter] easier to unit test.
+ * Builds the car [Distance] for [MapboxCarDistanceFormatter].
  *
- * Rounds distances with [MapboxDistanceUtil], so the car shows the same value and unit as the
- * phone, and maps the unit and its decimals to the matching [Distance] unit.
+ * Rounds distances with [MapboxDistanceUtil], the same rules [MapboxCarDistanceFormatter] uses
+ * for text, and maps the unit and its decimals to the matching [Distance] unit. The car host
+ * renders the [Distance] itself, so its text can differ from the phone.
  */
 internal class CarDistanceFormatterDelegate(
     val unitType: UnitType,

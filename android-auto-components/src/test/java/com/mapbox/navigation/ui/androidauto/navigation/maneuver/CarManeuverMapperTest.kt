@@ -21,13 +21,11 @@ import com.mapbox.navigation.tripdata.maneuver.model.ManeuverError
 import com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import java.util.Calendar
 
@@ -68,10 +66,7 @@ class CarManeuverMapperTest {
         } returns ExpectedFactory.createValue(listOf(mockManeuver))
     }
 
-    @Before
-    fun setup() {
-        mockkStatic(CarDistanceFormatter::class)
-    }
+    private val distanceFormatter = mockk<CarDistanceFormatter>()
 
     @After
     fun teardown() {
@@ -369,13 +364,13 @@ class CarManeuverMapperTest {
         val stepDistance = mockk<Distance>()
         val destinationDistance = mockk<Distance>()
         every {
-            CarDistanceFormatter.carDistance(currentStepDistanceMeters.toDouble())
+            distanceFormatter.carDistance(currentStepDistanceMeters.toDouble())
         } returns stepDistance
         every {
-            CarDistanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
+            distanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
         } returns destinationDistance
 
-        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi)
+        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi, distanceFormatter)
 
         val timeDelta = expectedEta.timeInMillis - trip.stepTravelEstimates
             .first()
@@ -397,13 +392,13 @@ class CarManeuverMapperTest {
         }
         val destinationDistance = mockk<Distance>()
         every {
-            CarDistanceFormatter.carDistance(currentStepDistanceMeters.toDouble())
+            distanceFormatter.carDistance(currentStepDistanceMeters.toDouble())
         } returns mockk()
         every {
-            CarDistanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
+            distanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
         } returns destinationDistance
 
-        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi)
+        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi, distanceFormatter)
 
         val timeDelta = expectedEta.timeInMillis - trip.destinationTravelEstimates
             .first()
@@ -425,10 +420,10 @@ class CarManeuverMapperTest {
         every { mockCurrentLegProgress.currentStepProgress } returns null
         val destinationDistance = mockk<Distance>()
         every {
-            CarDistanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
+            distanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
         } returns destinationDistance
 
-        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi)
+        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi, distanceFormatter)
 
         assertEquals(destinationDistance, trip.stepTravelEstimates.first().remainingDistance!!)
         assertEquals(
@@ -442,10 +437,10 @@ class CarManeuverMapperTest {
         every { mockRouteProgress.currentLegProgress } returns null
         val destinationDistance = mockk<Distance>()
         every {
-            CarDistanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
+            distanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
         } returns destinationDistance
 
-        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi)
+        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi, distanceFormatter)
 
         assertEquals(destinationDistance, trip.stepTravelEstimates.first().remainingDistance!!)
     }
@@ -454,13 +449,13 @@ class CarManeuverMapperTest {
     fun `reports remaining time unknown when current-step duration is unavailable`() {
         every { mockCurrentStepProgress.durationRemaining } returns -1.0
         every {
-            CarDistanceFormatter.carDistance(currentStepDistanceMeters.toDouble())
+            distanceFormatter.carDistance(currentStepDistanceMeters.toDouble())
         } returns mockk()
         every {
-            CarDistanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
+            distanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
         } returns mockk()
 
-        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi)
+        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi, distanceFormatter)
 
         assertEquals(
             TravelEstimate.REMAINING_TIME_UNKNOWN,
@@ -473,13 +468,13 @@ class CarManeuverMapperTest {
         every { mockCurrentLegProgress.legIndex } returns 1
         val stepDistance = mockk<Distance>()
         every {
-            CarDistanceFormatter.carDistance(currentStepDistanceMeters.toDouble())
+            distanceFormatter.carDistance(currentStepDistanceMeters.toDouble())
         } returns stepDistance
         every {
-            CarDistanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
+            distanceFormatter.carDistance(range(1609.34 - 0.1, 1609.34 + 0.1))
         } returns mockk()
 
-        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi)
+        val trip = CarManeuverMapper.from(mockRouteProgress, mockManeuverApi, distanceFormatter)
 
         assertEquals(stepDistance, trip.stepTravelEstimates.first().remainingDistance!!)
     }
@@ -807,9 +802,9 @@ class CarManeuverMapperTest {
             every { getManeuvers(routeProgress) } returns
                 ExpectedFactory.createValue(listOf(roundaboutManeuver))
         }
-        every { CarDistanceFormatter.carDistance(any()) } returns mockk()
+        every { distanceFormatter.carDistance(any()) } returns mockk()
 
-        val trip = CarManeuverMapper.from(routeProgress, maneuverApi, "Destination")
+        val trip = CarManeuverMapper.from(routeProgress, maneuverApi, distanceFormatter, "Destination")
 
         val maneuver = trip.steps.first().maneuver!!
         assertEquals(Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CCW, maneuver.type)

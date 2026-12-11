@@ -2,16 +2,15 @@ package com.mapbox.navigation.ui.androidauto.navigation
 
 import android.os.SystemClock
 import androidx.car.app.CarContext
+import androidx.car.app.model.Distance
 import androidx.car.app.navigation.NavigationManager
 import androidx.car.app.navigation.NavigationManagerCallback
 import androidx.car.app.navigation.model.Trip
 import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
-import com.mapbox.navigation.base.formatter.DistanceFormatterOptions
 import com.mapbox.navigation.base.trip.model.RouteProgress
 import com.mapbox.navigation.core.MapboxNavigation
 import com.mapbox.navigation.core.directions.session.RoutesObserver
 import com.mapbox.navigation.core.formatter.MapboxDistanceFormatter
-import com.mapbox.navigation.core.formatter.MapboxDistanceUtil
 import com.mapbox.navigation.core.lifecycle.MapboxNavigationApp
 import com.mapbox.navigation.core.lifecycle.MapboxNavigationObserver
 import com.mapbox.navigation.core.trip.session.RouteProgressObserver
@@ -31,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class MapboxCarNavigationManager internal constructor(
     carContext: CarContext,
+    private val distanceFormatter: CarDistanceFormatter,
     private val onHostStopNavigation: () -> Unit,
     private val elapsedRealtimeMillis: () -> Long,
 ) : MapboxNavigationObserver {
@@ -44,13 +44,18 @@ class MapboxCarNavigationManager internal constructor(
      * expected to stop navigation through its own state.
      *
      * @param carContext the car context of the session.
+     * @param distanceFormatter formats the distances of the trip. Pass
+     * [com.mapbox.navigation.ui.androidauto.MapboxCarContext.distanceFormatter] to format the same
+     * way the SDK screens do, including a formatter set with
+     * [com.mapbox.navigation.ui.androidauto.MapboxCarOptions.Customization.distanceFormatter].
      * @param onStopNavigation invoked when the car host requests navigation to stop.
      */
     @ExperimentalPreviewMapboxNavigationAPI
     constructor(
         carContext: CarContext,
+        distanceFormatter: CarDistanceFormatter,
         onStopNavigation: () -> Unit,
-    ) : this(carContext, onStopNavigation, SystemClock::elapsedRealtime)
+    ) : this(carContext, distanceFormatter, onStopNavigation, SystemClock::elapsedRealtime)
 
     private val navigationManager: NavigationManager by lazy {
         carContext.getCarService(NavigationManager::class.java)
@@ -61,7 +66,6 @@ class MapboxCarNavigationManager internal constructor(
 
     private var maneuverApi: MapboxManeuverApi? = null
     private var mapboxNavigation: MapboxNavigation? = null
-    private var distanceFormatterOptions: DistanceFormatterOptions? = null
     private val carTelemetry = MapboxCarTelemetry()
 
     private val routeProgressObserver = RouteProgressObserver { routeProgress ->
@@ -69,7 +73,12 @@ class MapboxCarNavigationManager internal constructor(
         if (!routeProgress.shouldUpdateTrip()) return@RouteProgressObserver
         val destinationName = CarManeuverMapper.destinationName(routeProgress)
             ?: defaultDestinationName
-        val trip = CarManeuverMapper.from(routeProgress, maneuverApi, destinationName)
+        val trip = CarManeuverMapper.from(
+            routeProgress,
+            maneuverApi,
+            distanceFormatter,
+            destinationName,
+        )
         onUpdateTrip(routeProgress, trip)
     }
 
@@ -110,10 +119,8 @@ class MapboxCarNavigationManager internal constructor(
         logAndroidAuto("$LOG_CATEGORY onAttached")
         this.mapboxNavigation = mapboxNavigation
         carTelemetry.onAttached(mapboxNavigation)
-        val distanceFormatterOptions =
-            mapboxNavigation.navigationOptions.distanceFormatterOptions
-        this.distanceFormatterOptions = distanceFormatterOptions
-        val distanceFormatter = MapboxDistanceFormatter(distanceFormatterOptions)
+        val distanceFormatter =
+            MapboxDistanceFormatter(mapboxNavigation.navigationOptions.distanceFormatterOptions)
         maneuverApi = MapboxManeuverApi(distanceFormatter)
         navigationManager.setNavigationManagerCallback(navigationManagerCallback)
         mapboxNavigation.registerRoutesObserver(routesObserver)
@@ -123,7 +130,6 @@ class MapboxCarNavigationManager internal constructor(
     override fun onDetached(mapboxNavigation: MapboxNavigation) {
         logAndroidAuto("$LOG_CATEGORY onDetached")
         this.mapboxNavigation = null
-        distanceFormatterOptions = null
         carTelemetry.onDetached(mapboxNavigation)
         mapboxNavigation.unregisterRouteProgressObserver(routeProgressObserver)
         mapboxNavigation.unregisterRoutesObserver(routesObserver)
@@ -227,15 +233,7 @@ class MapboxCarNavigationManager internal constructor(
     private fun RouteProgress.stepDurationRemaining(): Double =
         currentLegProgress?.currentStepProgress?.durationRemaining ?: durationRemaining
 
-    private fun Double.formattedDistance(): Double {
-        val options = checkNotNull(distanceFormatterOptions)
-        return MapboxDistanceUtil.formatDistance(
-            this,
-            options.roundingIncrement,
-            options.unitType,
-            options.locale,
-        )
-    }
+    private fun Double.formattedDistance(): Distance = distanceFormatter.carDistance(this)
 
     private fun Double.hasMeaningfulChangeFrom(previous: Double): Boolean =
         kotlin.math.abs(toRemainingTimeSeconds() - previous.toRemainingTimeSeconds()) >=
