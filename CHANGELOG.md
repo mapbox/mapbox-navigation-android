@@ -24,6 +24,65 @@
 - Fixed inconsistency between native and java route objects parsing for unrecognized properties.
 - `MapboxNavigationViewportDataSource` now treats a route from another directions response as a new route even when its geometry is the same as the current one, and rebuilds the framing data for it. Route progress updates for a route other than the one set with `onRouteChanged` are ignored on the same basis.
 - Reduced memory allocations and read time of routes when the native route object is enabled (`NavigationOptions.Builder.nativeRouteObject(true)`).
+
+
+### Mapbox dependencies
+This release depends on, and has been tested with, the following Mapbox dependencies:
+- Mapbox Maps SDK `v11.37.0` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0))
+- Mapbox Navigation Native `v324.37.0`
+- Mapbox Core Common `v24.37.0`
+- Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
+
+## Navigation SDK Core Framework 3.37.0-rc.2 - 08 December, 2026
+#### Features
+- Added support for the `ev_max_charge` key in `MapboxNavigation#onEVDataUpdated`, so that the EV battery capacity can be updated during a trip. Route refreshes, reroutes and alternative routes then use the new capacity. Pass an empty value to remove it. [#18978](https://github.com/mapbox/mapbox-sdk/pull/18978)
+
+#### Bug fixes and improvements
+
+#### Known issues
+
+#### Other changes
+
+
+### Mapbox dependencies
+This release depends on, and has been tested with, the following Mapbox dependencies:
+- Mapbox Maps SDK `v11.37.0-rc.2` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.0-rc.2))
+- Mapbox Navigation Native `v324.37.0-rc.2`
+- Mapbox Core Common `v24.37.0-rc.2`
+- Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
+
+## Navigation SDK Core Framework 3.37.0-rc.1 - 30 November, 2026
+#### Features
+- Added `MapboxEvViewOptions.Builder#withAlwaysShownStations`, taking a list of `AlwaysShownStation` (station `id` and `coordinate`). These stations are always shown on the map even when the active filters (operators, availability, charging power, payment methods, amenities, connector types) would otherwise hide them. A station is loaded by its ID only when its tile is in view and it is not already in the filtered result. A station whose ID is also in `withExcludeStationIds` stays excluded. [#22866](https://github.com/mapbox/mapbox-sdk/pull/22866)
+
+#### Bug fixes and improvements
+- Improved internal switch to a different version of navigation tiles so that it happens faster and doesn't interrupt ongoing route requests. `NavigationVersionSwitchObserver` is still notified, now after the switch is complete. [#21409](https://github.com/mapbox/mapbox-sdk/pull/21409)
+- Deprecated `RouterFailureType.ROUTER_RECREATION_ERROR`: it is not reported anymore because the router is no longer recreated. [#21409](https://github.com/mapbox/mapbox-sdk/pull/21409)
+- Fixed abrupt camera panning and zooming in `NavigationCamera` `ROUTE_OVERVIEW` when the framing changes: [#22460](https://github.com/mapbox/mapbox-sdk/pull/22460)
+- switching between the entire route and the active leg overview; [#22460](https://github.com/mapbox/mapbox-sdk/pull/22460)
+- the active leg changing in the active leg overview. [#22460](https://github.com/mapbox/mapbox-sdk/pull/22460)
+- The camera now replays the route overview transition instead of animating per-location frame updates. [#22460](https://github.com/mapbox/mapbox-sdk/pull/22460)
+- Requesting the route overview while already in `ROUTE_OVERVIEW` now runs the transition again instead of completing immediately. A `TransitionEndListener` is called when it ends, not immediately. [#22460](https://github.com/mapbox/mapbox-sdk/pull/22460)
+- Fixed slow and visually jarring camera movement when `NavigationCamera` is already in `POINTS_OVERVIEW` and a new points overview is requested (for example, switching between search results during active guidance). Every `POINTS_OVERVIEW` request is now handled as a regular camera state transition instead of per-location frame updates, so the camera settles in a single transition animation. [#22625](https://github.com/mapbox/mapbox-sdk/pull/22625)
+- Fixed several memory leaks of destroyed `MapboxNavigation` instances, most visible when `MapboxNavigationApp` re-attaches: presenter cameras, `Application` lifecycle callbacks, `MapboxAudioGuidance` component callbacks and pending `RoutesObserver` registrations are now released. [#22879](https://github.com/mapbox/mapbox-sdk/pull/22879)
+- Fixed a memory leak in the route line component installed with `ComponentInstaller.routeLine`: it now removes its map click listener when detached, so a component recreated on the same `MapView` no longer keeps the previous instances, together with their `MapboxRouteLineApi` and `MapboxRouteLineView`, alive. [#23008](https://github.com/mapbox/mapbox-sdk/pull/23008)
+- Fixed a memory leak where a `MapboxRouteLineApi` that was dropped without calling `cancel()` stayed in memory, together with its routes, for the rest of the process. Calling `cancel()` when the instance is no longer used is still recommended. [#23008](https://github.com/mapbox/mapbox-sdk/pull/23008)
+- `MapboxRouteLineView.cancel()` now stops waiting for the map: a `RoutesRenderedCallback` that is still waiting for the map to finish rendering or clearing routes is invoked right away, with the routes the map has not rendered or cleared yet reported as cancelled. [#23008](https://github.com/mapbox/mapbox-sdk/pull/23008)
+- Fixed locations replayed with `MapboxReplayer` being timestamped about 100 seconds ahead of the device clock, which made the location time jump forward when a replay trip session took over from a regular one. `MapboxReplayer.eventRealtimeOffset` now returns an offset within one replay update (100 milliseconds) for an event that is played on time. [#23718](https://github.com/mapbox/mapbox-sdk/pull/23718)
+- Added `SharedReachability.destroy()` to stop listening to network status changes. Previously a `SharedReachability` stayed registered for the lifetime of the process. Call `destroy()` from the code that created the instance once no component uses it. [#23726](https://github.com/mapbox/mapbox-sdk/pull/23726)
+- Fixed `PlatformReachability.addListener` registering an already added listener a second time, which left a platform registration behind after `removeListener`. [#23726](https://github.com/mapbox/mapbox-sdk/pull/23726)
+- Fixed inconsistency between native and java route objects parsing for unrecognized properties.
+- `MapboxNavigationViewportDataSource` now treats a route from another directions response as a new route even when its geometry is the same as the current one, and rebuilds the framing data for it. Route progress updates for a route other than the one set with `onRouteChanged` are ignored on the same basis.
+- Reduced memory allocations and read time of routes when the native route object is enabled (`NavigationOptions.Builder.nativeRouteObject(true)`).
+
+#### Known issues
+
+#### Other changes
+## Navigation SDK Core Framework 3.36.1 - 03 December, 2026
+#### Features
+
+
+#### Bug fixes and improvements
 ## Navigation SDK Core Framework 3.35.5 - 09 December, 2026
 #### Features
 
