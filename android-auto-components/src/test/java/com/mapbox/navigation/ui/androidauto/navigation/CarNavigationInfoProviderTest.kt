@@ -62,14 +62,14 @@ class CarNavigationInfoProviderTest {
     }
     private val junctionApi: MapboxJunctionApi = mockk(relaxed = true)
     private val serviceProvider: CarNavigationInfoServices = mockk {
-        every { carNavigationEtaMapper(any()) } returns carNavigationEtaMapper
-        every { carNavigationInfoMapper(any(), any()) } returns carNavigationInfoMapper
+        every { carNavigationEtaMapper(any(), any()) } returns carNavigationEtaMapper
+        every { carNavigationInfoMapper(any(), any(), any()) } returns carNavigationInfoMapper
         every { maneuverApi(any()) } returns maneuverApi
         every { mapUserStyleObserver() } returns mockk(relaxed = true)
         every { junctionApi() } returns junctionApi
     }
 
-    private val sut = CarNavigationInfoProvider(serviceProvider)
+    private val sut = CarNavigationInfoProvider(mockk(), serviceProvider)
 
     @Test
     fun `navigationInfo is null by default`() {

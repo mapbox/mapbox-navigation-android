@@ -30,7 +30,6 @@ import com.mapbox.navigation.ui.androidauto.internal.setHeaderCompat
 import com.mapbox.navigation.ui.androidauto.location.CarLocationRenderer
 import com.mapbox.navigation.ui.androidauto.navigation.CarActiveGuidanceMarkers
 import com.mapbox.navigation.ui.androidauto.navigation.CarCameraMode
-import com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter
 import com.mapbox.navigation.ui.androidauto.navigation.CarNavigationCamera
 import com.mapbox.navigation.ui.androidauto.navigation.audioguidance.muteAudioGuidance
 import com.mapbox.navigation.ui.androidauto.navigation.speedlimit.CarSpeedLimitRenderer
@@ -148,7 +147,7 @@ internal class CarRoutePreviewScreen2 @UiThread constructor(
                 val span = DurationSpan.create(route.duration().toLong())
                 routeSpannableString.setSpan(span, 0, 1, 0)
 
-                val distance = CarDistanceFormatter.formatDistance(route.distance())
+                val distance = mapboxCarContext.distanceFormatter.formatDistance(route.distance())
                 val item = Row.Builder().setTitle(routeSpannableString).addText(distance).build()
                 listBuilder.addItem(item)
             }

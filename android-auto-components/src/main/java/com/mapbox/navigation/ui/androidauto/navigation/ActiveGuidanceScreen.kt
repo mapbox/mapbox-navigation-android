@@ -38,8 +38,9 @@ internal class ActiveGuidanceScreen(
         alternativeCarCameraMode = CarCameraMode.OVERVIEW,
     )
     private val carRoadLabelRenderer = CarRoadLabelRenderer()
-    private val navigationInfoProvider = CarNavigationInfoProvider()
-        .invalidateOnChange(this)
+    private val navigationInfoProvider =
+        CarNavigationInfoProvider(mapboxCarContext.distanceFormatter)
+            .invalidateOnChange(this)
     private val carActiveGuidanceMarkers = CarActiveGuidanceMarkers()
     private val mapActionStripBuilder = MapboxMapActionStrip(this, carNavigationCamera)
     private val carArrivalTrigger = CarArrivalTrigger()

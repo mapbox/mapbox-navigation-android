@@ -55,9 +55,14 @@ class PlaceSearchScreenTest : MapboxRobolectricTestRunner() {
         }
     }
     private val toast: CarToast = mockk(relaxed = true)
+    private val distanceFormatter: CarDistanceFormatter = mockk {
+        every { formatDistance(any()) } returns SpannableString.valueOf("")
+    }
 
     private val searchCarContext: SearchCarContext = mockk {
-        every { mapboxCarContext } returns mockk(relaxed = true)
+        every { mapboxCarContext } returns mockk(relaxed = true) {
+            every { distanceFormatter } returns this@PlaceSearchScreenTest.distanceFormatter
+        }
         every { carContext } returns mockk {
             every { getString(R.string.car_search_no_results) } returns "No results"
             every {
@@ -78,10 +83,6 @@ class PlaceSearchScreenTest : MapboxRobolectricTestRunner() {
 
     @Before
     fun setup() {
-        mockkObject(CarDistanceFormatter)
-        every {
-            CarDistanceFormatter.formatDistanceOrNull(any())
-        } returns SpannableString.valueOf("")
         mockkStatic(CarToast::class)
         every { CarToast.makeText(any(), any<CharSequence>(), any()) } returns toast
         mockkObject(PlaceRecordMapper)
@@ -135,22 +136,6 @@ class PlaceSearchScreenTest : MapboxRobolectricTestRunner() {
         }
 
     @Test
-    fun `suggestions show no distance before navigation is set up`() =
-        coroutineRule.runBlockingTest {
-            coEvery {
-                carPlaceSearch.search("starbucks")
-            } returns Result.success(listOf(mockSuggestion("Starbucks", 559.39)))
-            every { CarDistanceFormatter.formatDistanceOrNull(any()) } returns null
-
-            placeSearchScreen.doSearch("starbucks", debounce = false)
-
-            val template = placeSearchScreen.onGetTemplate() as SearchTemplate
-            val row = template.itemList.items.single() as Row
-            assertEquals("Starbucks", row.title.toString())
-            assertEquals("", row.texts[0].toString())
-        }
-
-    @Test
     fun `initial state is empty`() {
         assertTrue(placeSearchScreen.uiState is SearchUiState.NoItems)
 
@@ -165,7 +150,7 @@ class PlaceSearchScreenTest : MapboxRobolectricTestRunner() {
         } returns Result.success(listOf(mockSuggestion("Starbucks", 559.39)))
 
         every {
-            CarDistanceFormatter.formatDistanceOrNull(559.39)
+            distanceFormatter.formatDistance(559.39)
         } returns SpannableString.valueOf("0.3 mi")
 
         placeSearchScreen.doSearch("starbucks", debounce = false)

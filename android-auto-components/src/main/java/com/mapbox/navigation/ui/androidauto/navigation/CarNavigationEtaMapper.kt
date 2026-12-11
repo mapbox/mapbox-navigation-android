@@ -8,11 +8,23 @@ import com.mapbox.navigation.tripdata.progress.api.MapboxTripProgressApi
 import com.mapbox.navigation.tripdata.progress.model.TripProgressUpdateValue
 import java.util.TimeZone
 
-class CarNavigationEtaMapper(private val tripProgressApi: MapboxTripProgressApi) {
+/**
+ * Maps route progress to the destination [TravelEstimate].
+ *
+ * @param tripProgressApi computes the remaining distance, time and arrival time.
+ * @param distanceFormatter formats the remaining distance. Pass
+ * [com.mapbox.navigation.ui.androidauto.MapboxCarContext.distanceFormatter] to format the same
+ * way the SDK screens do, including a formatter set with
+ * [com.mapbox.navigation.ui.androidauto.MapboxCarOptions.Customization.distanceFormatter].
+ */
+class CarNavigationEtaMapper(
+    private val tripProgressApi: MapboxTripProgressApi,
+    private val distanceFormatter: CarDistanceFormatter,
+) {
 
     fun getDestinationTravelEstimate(routeProgress: RouteProgress): TravelEstimate {
         val result = tripProgressApi.getTripProgress(routeProgress)
-        val distance = CarDistanceFormatter.carDistance(result.distanceRemaining)
+        val distance = distanceFormatter.carDistance(result.distanceRemaining)
         val zonedDateTime =
             DateTimeWithZone.create(result.estimatedTimeToArrival, TimeZone.getDefault())
         return TravelEstimate.Builder(distance, zonedDateTime)

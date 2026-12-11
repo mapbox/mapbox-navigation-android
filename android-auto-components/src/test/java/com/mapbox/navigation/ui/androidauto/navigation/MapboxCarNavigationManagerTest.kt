@@ -76,15 +76,30 @@ class MapboxCarNavigationManagerTest {
         every { getString(any()) } returns "Destination"
     }
 
+    // Rounds like the default formatter, so the tests see when the shown distance changes.
+    private val distanceFormatter = object : CarDistanceFormatter {
+        private val delegate = CarDistanceFormatterDelegate(
+            UnitType.METRIC,
+            Rounding.INCREMENT_DISTANCE_DEPENDENT,
+            Locale.US,
+        )
+
+        override fun formatDistance(distanceMeters: Double) = throw UnsupportedOperationException()
+
+        override fun carDistance(distanceMeters: Double) = delegate.carDistance(distanceMeters)
+    }
+
     private val events = mutableListOf<String>()
-    private val sut = MapboxCarNavigationManager(carContext) { events.add(ON_STOP_NAVIGATION) }
+    private val sut = MapboxCarNavigationManager(carContext, distanceFormatter) {
+        events.add(ON_STOP_NAVIGATION)
+    }
 
     @Before
     fun setup() {
         mockkObject(CarManeuverMapper)
         every { CarManeuverMapper.destinationName(any()) } returns null
         every {
-            CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>())
+            CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>())
         } returns mockk(relaxed = true)
     }
 
@@ -431,7 +446,7 @@ class MapboxCarNavigationManagerTest {
             it.onRouteProgressChanged(routeProgress(destinationName = "Market Street"))
         }
 
-        verify { CarManeuverMapper.from(any<RouteProgress>(), any(), "Market Street") }
+        verify { CarManeuverMapper.from(any<RouteProgress>(), any(), any(), "Market Street") }
     }
 
     @Test
@@ -450,7 +465,7 @@ class MapboxCarNavigationManagerTest {
             it.onRouteProgressChanged(routeProgress(destinationName = " "))
         }
 
-        verify { CarManeuverMapper.from(any<RouteProgress>(), any(), "Ziel") }
+        verify { CarManeuverMapper.from(any<RouteProgress>(), any(), any(), "Ziel") }
     }
 
     @Test
@@ -460,7 +475,7 @@ class MapboxCarNavigationManagerTest {
         val mapboxNavigation = mapboxNavigationMock(routesSlot, progressObservers)
         val trip = trip(100)
         val routeProgress = routeProgress()
-        every { CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>()) } returns trip
+        every { CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>()) } returns trip
 
         sut.onAttached(mapboxNavigation)
         mapboxNavigation.setNavigationRoutes(listOf(mockk()))
@@ -469,7 +484,7 @@ class MapboxCarNavigationManagerTest {
 
         verify(exactly = 1) { navigationManager.updateTrip(trip) }
         verify(exactly = 1) {
-            CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>())
+            CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>())
         }
     }
 
@@ -479,9 +494,13 @@ class MapboxCarNavigationManagerTest {
         val progressObservers = mutableListOf<RouteProgressObserver>()
         val mapboxNavigation = mapboxNavigationMock(routesSlot, progressObservers)
         var now = 0L
-        val manager = MapboxCarNavigationManager(carContext, onHostStopNavigation = {}) { now }
+        val manager = MapboxCarNavigationManager(
+            carContext,
+            distanceFormatter,
+            onHostStopNavigation = {},
+        ) { now }
         every {
-            CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>())
+            CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>())
         } returns trip(100)
         val routeProgresses = listOf(
             routeProgress(durationRemaining = 100.0),
@@ -499,7 +518,7 @@ class MapboxCarNavigationManagerTest {
 
         verify(exactly = 2) { navigationManager.updateTrip(any()) }
         verify(exactly = 2) {
-            CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>())
+            CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>())
         }
     }
 
@@ -509,9 +528,13 @@ class MapboxCarNavigationManagerTest {
         val progressObservers = mutableListOf<RouteProgressObserver>()
         val mapboxNavigation = mapboxNavigationMock(routesSlot, progressObservers)
         var now = 0L
-        val manager = MapboxCarNavigationManager(carContext, onHostStopNavigation = {}) { now }
+        val manager = MapboxCarNavigationManager(
+            carContext,
+            distanceFormatter,
+            onHostStopNavigation = {},
+        ) { now }
         every {
-            CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>())
+            CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>())
         } returns trip(100)
         val routeProgresses = listOf(
             routeProgress(durationRemaining = 100.0),
@@ -526,7 +549,7 @@ class MapboxCarNavigationManagerTest {
 
         verify(exactly = 2) { navigationManager.updateTrip(any()) }
         verify(exactly = 2) {
-            CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>())
+            CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>())
         }
     }
 
@@ -536,9 +559,13 @@ class MapboxCarNavigationManagerTest {
         val progressObservers = mutableListOf<RouteProgressObserver>()
         val mapboxNavigation = mapboxNavigationMock(routesSlot, progressObservers)
         var now = 0L
-        val manager = MapboxCarNavigationManager(carContext, onHostStopNavigation = {}) { now }
+        val manager = MapboxCarNavigationManager(
+            carContext,
+            distanceFormatter,
+            onHostStopNavigation = {},
+        ) { now }
         every {
-            CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>())
+            CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>())
         } returns trip(100)
         val routeProgresses = listOf(
             routeProgress(distanceRemaining = 200.0f),
@@ -558,7 +585,7 @@ class MapboxCarNavigationManagerTest {
         progressObservers.forEach { it.onRouteProgressChanged(routeProgresses[3]) }
 
         verify(exactly = 3) { navigationManager.updateTrip(any()) }
-        verify(exactly = 3) { CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>()) }
+        verify(exactly = 3) { CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>()) }
     }
 
     @Test
@@ -567,9 +594,13 @@ class MapboxCarNavigationManagerTest {
         val progressObservers = mutableListOf<RouteProgressObserver>()
         val mapboxNavigation = mapboxNavigationMock(routesSlot, progressObservers)
         var now = 0L
-        val manager = MapboxCarNavigationManager(carContext, onHostStopNavigation = {}) { now }
+        val manager = MapboxCarNavigationManager(
+            carContext,
+            distanceFormatter,
+            onHostStopNavigation = {},
+        ) { now }
         every {
-            CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>())
+            CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>())
         } returns trip(100)
         val routeProgresses = listOf(
             routeProgress(stepIndex = 0),
@@ -584,7 +615,7 @@ class MapboxCarNavigationManagerTest {
 
         verify(exactly = 2) { navigationManager.updateTrip(any()) }
         verify(exactly = 2) {
-            CarManeuverMapper.from(any<RouteProgress>(), any(), any<String>())
+            CarManeuverMapper.from(any<RouteProgress>(), any(), any(), any<String>())
         }
     }
 

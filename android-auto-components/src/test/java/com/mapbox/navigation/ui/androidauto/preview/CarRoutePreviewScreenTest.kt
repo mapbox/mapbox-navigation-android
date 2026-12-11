@@ -11,7 +11,6 @@ import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
 import com.mapbox.navigation.base.route.NavigationRoute
 import com.mapbox.navigation.testing.LoggingFrontendTestRule
 import com.mapbox.navigation.ui.androidauto.MapboxCarContext
-import com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter
 import com.mapbox.navigation.ui.androidauto.search.PlaceRecord
 import com.mapbox.navigation.ui.androidauto.testing.MapboxRobolectricTestRunner
 import com.mapbox.navigation.voice.api.MapboxAudioGuidance
@@ -19,9 +18,7 @@ import com.mapbox.navigation.voice.api.MapboxAudioGuidanceState
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
-import io.mockk.mockkStatic
 import io.mockk.unmockkObject
-import io.mockk.unmockkStatic
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -62,14 +59,14 @@ class CarRoutePreviewScreenTest : MapboxRobolectricTestRunner() {
                 mockk<MapboxAudioGuidanceState> { every { isMuted } returns false },
             )
         }
-        mockkStatic(CarDistanceFormatter::class)
-        every { CarDistanceFormatter.formatDistance(any()) } returns SpannableString("1 km")
+        every {
+            mapboxCarContext.distanceFormatter.formatDistance(any())
+        } returns SpannableString("1 km")
     }
 
     @After
     fun tearDown() {
         unmockkObject(MapboxAudioGuidance.Companion)
-        unmockkStatic(CarDistanceFormatter::class)
     }
 
     @Test

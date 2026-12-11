@@ -19,7 +19,6 @@ import com.mapbox.navigation.core.preview.RoutesPreviewObserver
 import com.mapbox.navigation.core.preview.RoutesPreviewUpdate
 import com.mapbox.navigation.testing.MainCoroutineRule
 import com.mapbox.navigation.ui.androidauto.MapboxCarContext
-import com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter
 import com.mapbox.navigation.ui.androidauto.screenmanager.MapboxScreenManager
 import com.mapbox.navigation.ui.androidauto.testing.CarAppTestRule
 import com.mapbox.navigation.ui.androidauto.testing.MapboxRobolectricTestRunner
@@ -30,11 +29,9 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
-import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.slot
 import io.mockk.unmockkObject
-import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -90,8 +87,9 @@ class CarRoutePreviewScreen2Test : MapboxRobolectricTestRunner() {
         }
         mockkObject(MapboxScreenManager.Companion)
         every { MapboxScreenManager.replaceTop(any()) } just runs
-        mockkStatic(CarDistanceFormatter::class)
-        every { CarDistanceFormatter.formatDistance(any()) } returns SpannableString("1 km")
+        every {
+            mapboxCarContext.distanceFormatter.formatDistance(any())
+        } returns SpannableString("1 km")
         carAppTestRule.onAttached(mapboxNavigation)
         every { MapboxNavigationApp.current() } returns mapboxNavigation
     }
@@ -99,7 +97,6 @@ class CarRoutePreviewScreen2Test : MapboxRobolectricTestRunner() {
     @After
     fun tearDown() {
         unmockkObject(MapboxAudioGuidance.Companion, MapboxScreenManager.Companion)
-        unmockkStatic(CarDistanceFormatter::class)
     }
 
     @Test

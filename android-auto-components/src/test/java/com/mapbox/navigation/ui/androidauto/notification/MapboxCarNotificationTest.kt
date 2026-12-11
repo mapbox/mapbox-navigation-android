@@ -1,6 +1,7 @@
 package com.mapbox.navigation.ui.androidauto.notification
 
 import android.graphics.Color
+import android.text.SpannableString
 import androidx.car.app.CarAppService
 import androidx.car.app.CarContext
 import androidx.car.app.Session
@@ -21,6 +22,7 @@ import com.mapbox.navigation.core.trip.session.NavigationSessionStateObserver
 import com.mapbox.navigation.core.trip.session.RouteProgressObserver
 import com.mapbox.navigation.ui.androidauto.MapboxCarOptions
 import com.mapbox.navigation.ui.androidauto.R
+import com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
@@ -322,6 +324,33 @@ class MapboxCarNotificationTest {
         assertEquals(2, distanceFormatters.size)
         assertSame(distanceFormatters[0], distanceFormatters[1])
         verify(exactly = 1) { CarPendingIntentFactory.create(any(), any()) }
+    }
+
+    @Test
+    fun `remaining distance is formatted with the car distance formatter when one is given`() {
+        val text = mockk<SpannableString>()
+        val carDistanceFormatter = mockk<CarDistanceFormatter> {
+            every { formatDistance(1234.0) } returns text
+        }
+        val notification = MapboxCarNotification(
+            { options.notificationOptions },
+            carContext,
+            idleExtenderUpdater,
+            freeDriveExtenderUpdater,
+            activeGuidanceExtenderUpdater,
+            carDistanceFormatter,
+        )
+        val distanceFormatter = slot<DistanceFormatter>()
+        every {
+            activeGuidanceExtenderUpdater.update(any(), any(), capture(distanceFormatter), any())
+        } just Runs
+        notification.onAttached(mapboxNavigation)
+        setNavigationSessionState(mockk<NavigationSessionState.ActiveGuidance>())
+        routeProgressObserverSlot.captured.onRouteProgressChanged(routeProgress)
+
+        tripNotificationInterceptorSlot.captured.intercept(notificationBuilder)
+
+        assertSame(text, distanceFormatter.captured.formatDistance(1234.0))
     }
 
     private fun verifyCommonProperties() {

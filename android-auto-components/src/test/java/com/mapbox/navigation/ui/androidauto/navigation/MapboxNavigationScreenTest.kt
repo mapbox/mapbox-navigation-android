@@ -149,8 +149,9 @@ class MapboxNavigationScreenTest : MapboxRobolectricTestRunner() {
         mockkObject(MapboxScreenManager.Companion)
         mockkStatic(MapboxScreenManager::class)
         every { MapboxScreenManager.push(any()) } returns Unit
-        mockkStatic(CarDistanceFormatter::class)
-        every { CarDistanceFormatter.formatDistance(any()) } returns SpannableString("1 km")
+        every {
+            mapboxCarContext.distanceFormatter.formatDistance(any())
+        } returns SpannableString("1 km")
         every { MapboxNavigationApp.current() } returns mapboxNavigation
         carAppTestRule.onAttached(mapboxNavigation)
         screen = MapboxNavigationScreen(mapboxCarContext)

@@ -36,7 +36,6 @@ import com.mapbox.navigation.ui.androidauto.navigation.maneuver.CarManeuverInstr
 import com.mapbox.navigation.ui.maps.guidance.junction.model.JunctionValue
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
 import org.junit.After
@@ -59,9 +58,10 @@ class CarNavigationInfoMapperTest {
 
     @Before
     fun setup() {
-        mockkStatic(CarDistanceFormatter::class)
-        every { CarDistanceFormatter.carDistance(any()) } answers {
-            Distance.create(firstArg(), Distance.UNIT_METERS)
+        val distanceFormatter = mockk<CarDistanceFormatter> {
+            every { carDistance(any()) } answers {
+                Distance.create(firstArg(), Distance.UNIT_METERS)
+            }
         }
         val context = ApplicationProvider.getApplicationContext<Context>()
         instructionRenderer = mockk(relaxed = true)
@@ -73,6 +73,7 @@ class CarNavigationInfoMapperTest {
             instructionRenderer,
             iconRenderer,
             imageGenerator,
+            distanceFormatter,
         )
     }
 

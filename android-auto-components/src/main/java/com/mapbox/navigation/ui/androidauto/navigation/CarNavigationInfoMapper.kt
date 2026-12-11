@@ -32,12 +32,18 @@ import com.mapbox.navigation.ui.maps.guidance.junction.model.JunctionValue
  * The car library provides an [NavigationTemplate.NavigationInfo] interface to show
  * in a similar way we show [Maneuver]s. This class takes our maneuvers and maps them to the
  * provided [RoutingInfo] for now.
+ *
+ * @param distanceFormatter formats the step distance. Pass
+ * [com.mapbox.navigation.ui.androidauto.MapboxCarContext.distanceFormatter] to format the same
+ * way the SDK screens do, including a formatter set with
+ * [com.mapbox.navigation.ui.androidauto.MapboxCarOptions.Customization.distanceFormatter].
  */
 class CarNavigationInfoMapper(
     private val context: Context,
     private val carManeuverInstructionRenderer: CarManeuverInstructionRenderer,
     private val carManeuverIconRenderer: CarManeuverIconRenderer,
     private val carLanesImageGenerator: CarLanesImageRenderer,
+    private val distanceFormatter: CarDistanceFormatter,
 ) {
 
     private val primaryExitOptions = ManeuverPrimaryOptions.Builder().build().exitOptions
@@ -76,7 +82,7 @@ class CarNavigationInfoMapper(
                 .useMapboxLaneGuidance(carLanesImageGenerator, maneuver.laneGuidance)
                 .build()
 
-            val stepDistance = CarDistanceFormatter.carDistance(distanceRemaining.toDouble())
+            val stepDistance = distanceFormatter.carDistance(distanceRemaining.toDouble())
             RoutingInfo.Builder()
                 .setCurrentStep(step, stepDistance)
                 .withOptionalNextStep(maneuver.sub, rendered, routeProgress)
