@@ -140,7 +140,12 @@ class EvOfflineTest : BaseCoreNoCleanUpTest() {
             ) {
                 withoutInternet {
                     navigation.waitUntilNNIsReadyToBuildOfflineRoutesAfterColdStart()
-                    val requestResult = navigation.requestRoutes(evBerlinTestRoute.routeOptions)
+                    // The onboard router uses historic speeds for the departure time. At night
+                    // it also returns an alternative, which this test doesn't expect.
+                    val routeOptions = evBerlinTestRoute.routeOptions.toBuilder()
+                        .departAt(BERLIN_DAYTIME_DEPARTURE)
+                        .build()
+                    val requestResult = navigation.requestRoutes(routeOptions)
                         .getSuccessfulResultOrThrowException()
                     assertEquals(RouterOrigin.OFFLINE, requestResult.routerOrigin)
                     navigation.setNavigationRoutesAsync(requestResult.routes)
@@ -366,3 +371,7 @@ private fun verifyUserProvidedChargingStationMetadata(
 private suspend fun MapboxNavigation.waitUntilNNIsReadyToBuildOfflineRoutesAfterColdStart() {
     flowLocationMatcherResult().first { !it.isDegradedMapMatching }
 }
+
+// A Berlin local departure time at which the onboard router returns a single route for
+// EvRoutesProvider.getBerlinEvRoute.
+private const val BERLIN_DAYTIME_DEPARTURE = "2026-12-11T17:11"
