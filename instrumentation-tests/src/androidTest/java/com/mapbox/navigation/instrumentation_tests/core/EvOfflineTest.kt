@@ -42,6 +42,7 @@ import com.mapbox.navigation.testing.utils.withMapboxNavigation
 import com.mapbox.navigation.testing.utils.withoutInternet
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -138,32 +139,33 @@ class EvOfflineTest : BaseCoreNoCleanUpTest() {
                 evBerlinTestRoute.origin.longitude(),
                 0.0f,
             ) {
+                var routesCountInMockedOnlineResponse = 0
                 withoutInternet {
                     navigation.waitUntilNNIsReadyToBuildOfflineRoutesAfterColdStart()
-                    // The onboard router uses historic speeds for the departure time. At night
-                    // it also returns an alternative, which this test doesn't expect.
-                    val routeOptions = evBerlinTestRoute.routeOptions.toBuilder()
-                        .departAt(BERLIN_DAYTIME_DEPARTURE)
-                        .build()
-                    val requestResult = navigation.requestRoutes(routeOptions)
+                    val requestResult = navigation.requestRoutes(evBerlinTestRoute.routeOptions)
                         .getSuccessfulResultOrThrowException()
                     assertEquals(RouterOrigin.OFFLINE, requestResult.routerOrigin)
                     navigation.setNavigationRoutesAsync(requestResult.routes)
 
-                    assertTrue(requestResult.routes.isNotEmpty())
+                    val offlineRoutes = requestResult.routes
+                    assertNotEquals("onboard router returned no routes", 0, offlineRoutes.size)
                     assertEquals(
                         "onboard router doesn't add charging waypoints",
-                        List(requestResult.routes.size) { 2 },
-                        requestResult.routes.map { it.waypoints?.size },
+                        List(offlineRoutes.size) { 2 },
+                        offlineRoutes.map { it.waypoints?.size },
                     )
-                    val offlineRoutes = requestResult.routes
-                    setupTheSameOnlineRoute(offlineRoutes)
+                    val routesInMockedOnlineResponse = listOf(offlineRoutes.first())
+                    mockOnlineResponseWith(routesInMockedOnlineResponse)
+                    routesCountInMockedOnlineResponse = routesInMockedOnlineResponse.size
                 }
                 val onlineRoutes = navigation.routesUpdates().first {
                     it.reason == RoutesExtra.ROUTES_UPDATE_REASON_NEW &&
                         it.navigationRoutes.first().origin == RouterOrigin.ONLINE
                 }
-                assertEquals(1, onlineRoutes.navigationRoutes.size)
+                assertEquals(
+                    routesCountInMockedOnlineResponse,
+                    onlineRoutes.navigationRoutes.size,
+                )
             }
         }
     }
@@ -281,8 +283,8 @@ class EvOfflineTest : BaseCoreNoCleanUpTest() {
         return originalTestRoute
     }
 
-    private fun setupTheSameOnlineRoute(offlineRoutes: List<NavigationRoute>) {
-        val primaryRoute = offlineRoutes.first()
+    private fun mockOnlineResponseWith(routes: List<NavigationRoute>) {
+        val primaryRoute = routes.first()
         val primaryRouteResponseUUID = primaryRoute.id.substring(
             0,
             primaryRoute.id.indexOf("#") - 1,
@@ -290,7 +292,7 @@ class EvOfflineTest : BaseCoreNoCleanUpTest() {
         val evRouteRequestHandler = MockDirectionsRequestHandler(
             profile = DirectionsCriteria.PROFILE_DRIVING_TRAFFIC,
             jsonResponse = DirectionsResponse.builder()
-                .routes(offlineRoutes.map { it.directionsRoute })
+                .routes(routes.map { it.directionsRoute })
                 .uuid("route-similar-to-$primaryRouteResponseUUID")
                 .code("Ok")
                 .build()
@@ -371,7 +373,3 @@ private fun verifyUserProvidedChargingStationMetadata(
 private suspend fun MapboxNavigation.waitUntilNNIsReadyToBuildOfflineRoutesAfterColdStart() {
     flowLocationMatcherResult().first { !it.isDegradedMapMatching }
 }
-
-// A Berlin local departure time at which the onboard router returns a single route for
-// EvRoutesProvider.getBerlinEvRoute.
-private const val BERLIN_DAYTIME_DEPARTURE = "2026-12-11T17:11"
