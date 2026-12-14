@@ -1,0 +1,1 @@
+- Fixed Android Auto not adding a place picked from the geo deeplink places list, for example after "Navigate to coffee shop" through the voice assistant, to the Search SDK history. A place picked on the search screen was already added. Applies to `CarSearchMode.SearchBox`; `CarSearchMode.Legacy` is unchanged.

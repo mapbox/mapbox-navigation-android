@@ -32,6 +32,7 @@ internal class PlacesListOnMapScreen @UiThread constructor(
     @param:MapboxScreen.Key private val mapboxScreenKey: String,
     private val placesListOnMapManager: PlacesListOnMapManager =
         PlacesListOnMapManager(placesProvider),
+    private val onPlaceSelected: (PlaceRecord) -> Unit = {},
 ) : Screen(searchCarContext.carContext) {
 
     private val carNavigationCamera = CarLocationsOverviewCamera()
@@ -134,6 +135,7 @@ internal class PlacesListOnMapScreen @UiThread constructor(
 
     private fun onPlaceRecordSelected(placeRecord: PlaceRecord) {
         searchCarContext.routePreviewRequest.request(placeRecord, carRouteRequestCallback)
+        onPlaceSelected(placeRecord)
     }
 
     private fun repeatOnResumed(block: suspend () -> Unit) {

@@ -3,6 +3,7 @@ package com.mapbox.navigation.ui.androidauto.screenmanager.factories
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import com.mapbox.navigation.ui.androidauto.MapboxCarContext
+import com.mapbox.navigation.ui.androidauto.deeplink.GeoDeeplinkSearchBoxPlacesListOnMapProvider
 import com.mapbox.navigation.ui.androidauto.placeslistonmap.PlacesListOnMapScreen
 import com.mapbox.navigation.ui.androidauto.screenmanager.MapboxScreen
 import com.mapbox.navigation.ui.androidauto.screenmanager.MapboxScreenFactory
@@ -32,6 +33,10 @@ class GeoDeeplinkPlacesCarScreenFactory(
             SearchCarContext(mapboxCarContext),
             placesProvider,
             MapboxScreen.GEO_DEEPLINK,
+            onPlaceSelected = { placeRecord ->
+                (placesProvider as? GeoDeeplinkSearchBoxPlacesListOnMapProvider)
+                    ?.addToHistory(placeRecord)
+            },
         )
     }
 }
