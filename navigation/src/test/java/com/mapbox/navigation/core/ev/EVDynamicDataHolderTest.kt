@@ -142,9 +142,8 @@ class EVDynamicDataHolderTest {
     }
 
     @Test
-    fun `currentData() drops directions-only battery conditioning keys from EV fallback`() {
-        // A valid battery-model route: ev_battery_temperature is the only battery parameter that may
-        // be refreshed, so the other three must be dropped from the data carried on a refresh.
+    fun `currentData() takes only the battery temperature from the battery conditioning keys of EV fallback`() {
+        // The refresh takes the other three from the original route request, so the fallback does not repeat them.
         val batteryModelInitial = mapOf(
             "energy_consumption_curve" to JsonPrimitive(curve),
             "ev_freeflow_consumption_curve" to JsonPrimitive(freeflowCurve),
@@ -166,9 +165,7 @@ class EVDynamicDataHolderTest {
     }
 
     @Test
-    fun `route refresh keeps the updated battery temperature and drops directions-only battery keys`() {
-        // During guidance the integrator pushes a new battery temperature; the other battery model
-        // parameters stay on the initial directions request only and must not survive the refresh.
+    fun `route refresh keeps the updated battery temperature and takes no other battery keys from EV fallback`() {
         val updatedBatteryTemperature = "30.0"
         evDynamicDataHolder.updateData(
             mapOf("ev_battery_temperature" to updatedBatteryTemperature),

@@ -2366,13 +2366,13 @@ class MapboxNavigation @VisibleForTesting internal constructor(
      *     )
      * ```
      *
-     * Of the battery preconditioning model parameters, only `ev_battery_temperature` (the
-     * current battery temperature in °C, e.g. `"25.0"`) is compatible with an EV route refresh
-     * and can be passed via this method. The other model parameters
-     * (`ev_battery_charging_power_at_temperature`,
-     * `ev_battery_charging_power_optimal_temperature`, `ev_battery_heating_parameters`) are valid
-     * only on the directions request: set them in the initial [RouteOptions] instead, as passing
-     * them here makes the refresh request fail.
+     * The battery preconditioning model parameters are compatible with an EV route refresh:
+     * `ev_battery_charging_power_at_temperature`, `ev_battery_charging_power_optimal_temperature`,
+     * `ev_battery_heating_parameters` and `ev_battery_temperature` (the current battery
+     * temperature in °C, e.g. `"25.0"`). Refresh and reroute requests fail when they carry only
+     * some of the four, so pass all four together. Later calls may update a single parameter,
+     * as the previous values are kept. Pass `ev_battery_temperature` alone only when the route
+     * request already has the other three.
      *
      * `ev_max_charge` (the usable battery capacity in Wh, e.g. `"50000"`) can also be passed via
      * this method when the capacity changes during a trip. It must be at least 1. Once passed, it
