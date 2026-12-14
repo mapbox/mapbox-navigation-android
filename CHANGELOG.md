@@ -1,3 +1,35 @@
+## Navigation SDK Core Framework 3.38.0-rc.1 - 14 December, 2026
+#### Features
+- Android Auto: distance formatting can be customized with `MapboxCarOptions.Customization.distanceFormatter`. It applies to maneuvers, travel estimates, route previews, search results, the trip sent to the car host and the trip notification. `MapboxCarDistanceFormatter` is the default implementation, and `MapboxCarContext.distanceFormatter` formats distances the same way the SDK screens do.
+- ⚠️ Breaking change: `CarDistanceFormatter` is now an interface instead of a singleton object. In Kotlin, `CarDistanceFormatter.formatDistance` and `CarDistanceFormatter.carDistance` remain as deprecated companion functions; Java callers of the former static methods must switch to `MapboxCarContext.distanceFormatter`.
+- ⚠️ Breaking change: `CarNavigationInfoProvider`, `CarNavigationEtaMapper`, `CarNavigationInfoMapper`, `CarManeuverMapper.from(RouteProgress, MapboxManeuverApi)` and `MapboxCarNavigationManager` now require a `CarDistanceFormatter`; pass `mapboxCarContext.distanceFormatter`.
+- Android Auto search results now show distances before a `MapboxNavigation` is attached, formatted with the defaults for the car locale until `NavigationOptions` are available.
+
+#### Bug fixes and improvements
+- Fixed raw location updates being conflated when a new update arrived before the previous one had been handed over for processing (for example while the main thread was busy); every raw location update is now passed on instead of only the latest one. [#22416](https://github.com/mapbox/mapbox-sdk/pull/22416)
+- Fixed experimental `CoroutineMiddleware` leaving the coroutines of a previous attach running when `onAttached` is called again without `onDetached` in between. The previous `mainScope` and `ioScope` are now cancelled first. [#23959](https://github.com/mapbox/mapbox-sdk/pull/23959)
+- Fixed experimental `MiddlewareRegistry.repeatOnAttached` and `launchOnAttached`: the block is now relaunched when the registry is attached again while already attached, and calling them before the first attach no longer crashes. [#23959](https://github.com/mapbox/mapbox-sdk/pull/23959)
+- Fixed a memory leak in the Android Auto `CarNavigationCamera` and `CarLocationsOverviewCamera`: when detached, they now release their `NavigationCamera` and `MapboxNavigationViewportDataSource`. Before, each switch between screens that share one car map left a map style subscription behind. [#23963](https://github.com/mapbox/mapbox-sdk/pull/23963)
+- `NavigationCamera.onDestroy()` (added in 3.37.0-rc.1) now also cancels a running camera transition or frame animation, so a destroyed camera no longer moves a map that a new camera has taken over. A cancelled transition notifies its `TransitionEndListener` with `isCanceled = true`, the camera goes to `IDLE`, and transitions requested afterwards only notify their `TransitionEndListener` with `isCanceled = true`. [#23963](https://github.com/mapbox/mapbox-sdk/pull/23963)
+- Fixed a memory leak in the camera component installed with `ComponentInstaller.navigationCamera`: while detached, the camera it creates stops listening to the viewport data source. A `viewportDataSource` passed in through the config no longer keeps earlier cameras, together with their maps, alive. A `navigationCamera` or `viewportDataSource` passed in through the config is no longer released by the component, so a data source shared by several installations keeps working when one is detached. Call `onDestroy()` on them once they are no longer used. [#23963](https://github.com/mapbox/mapbox-sdk/pull/23963)
+- Fixed HD roads showing again after the camera component installed with `ComponentInstaller.navigationCamera` was detached and re-attached, for example when `MapboxNavigationApp` re-attaches navigation, and the map style reloaded. [#23963](https://github.com/mapbox/mapbox-sdk/pull/23963)
+- `MapboxNavigationViewportDataSource.evaluate()` now does nothing after `onDestroy()`. Before, it registered a new map-size callback on the map. A destroyed data source can't be reused: create a new one (and a new `NavigationCamera`) instead. [#23963](https://github.com/mapbox/mapbox-sdk/pull/23963)
+- Removed the unused `org.jetbrains.kotlin:kotlin-parcelize-runtime` runtime dependency (and the `kotlin-android-extensions-runtime` it pulls in) from the Navigation SDK artifacts. No SDK code uses `@Parcelize`. Apps that do should apply the `kotlin-parcelize` Gradle plugin themselves, which adds the runtime. [#24269](https://github.com/mapbox/mapbox-sdk/pull/24269)
+- Fixed the documentation of `MapboxNavigation#onEVDataUpdated`: all four battery preconditioning model parameters are compatible with an EV route refresh and must be passed together. [#24879](https://github.com/mapbox/mapbox-sdk/pull/24879)
+- Fixed Android Auto not adding a place picked from the geo deeplink places list, for example after "Navigate to coffee shop" through the voice assistant, to the Search SDK history. A place picked on the search screen was already added. Applies to `CarSearchMode.SearchBox`; `CarSearchMode.Legacy` is unchanged.
+
+#### Known issues
+
+#### Other changes
+
+
+### Mapbox dependencies
+This release depends on, and has been tested with, the following Mapbox dependencies:
+- Mapbox Maps SDK `v11.38.0-rc.1` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.38.0-rc.1))
+- Mapbox Navigation Native `v324.38.0-rc.1`
+- Mapbox Core Common `v24.38.0-rc.1`
+- Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
+
 ## Navigation SDK Core Framework 3.37.0 - 10 December, 2026
 #### Features
 - Added support for the `ev_max_charge` key in `MapboxNavigation#onEVDataUpdated`, so that the EV battery capacity can be updated during a trip. Route refreshes, reroutes and alternative routes then use the new capacity. Pass an empty value to remove it. [#18978](https://github.com/mapbox/mapbox-sdk/pull/18978)
