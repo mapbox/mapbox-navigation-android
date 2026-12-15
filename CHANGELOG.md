@@ -30,6 +30,24 @@ This release depends on, and has been tested with, the following Mapbox dependen
 - Mapbox Core Common `v24.38.0-rc.1`
 - Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
 
+## Navigation SDK Core Framework 3.37.1 - 15 December, 2026
+#### Features
+- Android Auto: distance formatting can be customized with `MapboxCarOptions.Customization.distanceFormatter`. It applies to maneuvers, travel estimates, route previews, search results, the trip sent to the car host and the trip notification. `MapboxCarDistanceFormatter` is the default implementation, and `MapboxCarContext.distanceFormatter` formats distances the same way the SDK screens do.
+- ⚠️ Breaking change: `CarDistanceFormatter` is now an interface instead of a singleton object. In Kotlin, `CarDistanceFormatter.formatDistance` and `CarDistanceFormatter.carDistance` remain as deprecated companion functions; Java callers of the former static methods must switch to `MapboxCarContext.distanceFormatter`.
+- ⚠️ Breaking change: `CarNavigationInfoProvider`, `CarNavigationEtaMapper`, `CarNavigationInfoMapper`, `CarManeuverMapper.from(RouteProgress, MapboxManeuverApi)` and `MapboxCarNavigationManager` now require a `CarDistanceFormatter`; pass `mapboxCarContext.distanceFormatter`.
+- Android Auto search results now show distances before a `MapboxNavigation` is attached, formatted with the defaults for the car locale until `NavigationOptions` are available.
+
+
+#### Bug fixes and improvements
+
+
+### Mapbox dependencies
+This release depends on, and has been tested with, the following Mapbox dependencies:
+- Mapbox Maps SDK `v11.37.1` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.37.1))
+- Mapbox Navigation Native `v324.37.1`
+- Mapbox Core Common `v24.37.1`
+- Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
+
 ## Navigation SDK Core Framework 3.37.0 - 10 December, 2026
 #### Features
 - Added support for the `ev_max_charge` key in `MapboxNavigation#onEVDataUpdated`, so that the EV battery capacity can be updated during a trip. Route refreshes, reroutes and alternative routes then use the new capacity. Pass an empty value to remove it. [#18978](https://github.com/mapbox/mapbox-sdk/pull/18978)
