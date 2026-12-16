@@ -4,6 +4,7 @@ import androidx.annotation.MainThread
 import com.mapbox.api.directions.v5.models.RouteLeg
 import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
 import com.mapbox.navigation.base.internal.extensions.internalAlternativeRouteIndices
+import com.mapbox.navigation.base.internal.stateOfCharge
 import com.mapbox.navigation.base.route.NavigationRoute
 import com.mapbox.navigation.base.trip.model.RouteProgress
 import com.mapbox.navigation.base.trip.model.RouteProgressState
@@ -101,6 +102,7 @@ internal class RoutesProgressDataProvider : RouteProgressObserver {
                 yield(freeflowSpeed()?.size)
                 yield(currentSpeed()?.size)
                 yield(trafficTendency()?.size)
+                yield(stateOfCharge()?.size)
             }
         } ?: emptySequence()
 

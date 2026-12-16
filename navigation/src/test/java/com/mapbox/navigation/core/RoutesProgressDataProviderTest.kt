@@ -1,5 +1,6 @@
 package com.mapbox.navigation.core
 
+import com.google.gson.JsonArray
 import com.mapbox.api.directions.v5.models.DirectionsRoute
 import com.mapbox.api.directions.v5.models.LegAnnotation
 import com.mapbox.api.directions.v5.models.RouteLeg
@@ -285,6 +286,7 @@ class RoutesProgressDataProviderTest {
                     every { freeflowSpeed() } returns null
                     every { currentSpeed() } returns null
                     every { trafficTendency() } returns null
+                    every { getUnrecognizedProperty("state_of_charge") } returns null
                 }
                 every { unrecognizedJsonProperties } returns null
             }
@@ -333,6 +335,47 @@ class RoutesProgressDataProviderTest {
             assertEquals(
                 altRouteGeometryIndex - (altOvershotLegGeometryIndex - (legAnnotationsCount - 1)),
                 result.alternatives.getValue(altId1).routeGeometryIndex,
+            )
+        }
+
+    @Test
+    fun `clamps geometry indices in COMPLETE state when only state of charge is present`() =
+        runBlocking {
+            val socCount = 40
+            val overshotLegGeometryIndex = socCount + 2
+            val routeGeometryIndex = 100
+            val socArray = JsonArray().apply { repeat(socCount) { add(0.5) } }
+            val routeLeg = mockk<RouteLeg> {
+                every { annotation() } returns mockk<LegAnnotation> {
+                    every { duration() } returns null
+                    every { speed() } returns null
+                    every { distance() } returns null
+                    every { congestion() } returns null
+                    every { congestionNumeric() } returns null
+                    every { maxspeed() } returns null
+                    every { freeflowSpeed() } returns null
+                    every { currentSpeed() } returns null
+                    every { trafficTendency() } returns null
+                    every { getUnrecognizedProperty("state_of_charge") } returns socArray
+                }
+                every { unrecognizedJsonProperties } returns null
+            }
+            val routeProgress = mockk<RouteProgress> {
+                every { currentRouteGeometryIndex } returns routeGeometryIndex
+                every { currentLegProgress } returns mockk {
+                    every { legIndex } returns 0
+                    every { geometryIndex } returns overshotLegGeometryIndex
+                    every { this@mockk.routeLeg } returns routeLeg
+                }
+                every { internalAlternativeRouteIndices() } returns emptyMap()
+                every { currentState } returns RouteProgressState.COMPLETE
+            }
+
+            provider.onRouteProgressChanged(routeProgress)
+
+            assertEquals(
+                RouteProgressData(0, routeGeometryIndex - 3, socCount - 1),
+                provider.getRouteRefreshRequestDataOrWait().primary,
             )
         }
 }

@@ -1,0 +1,1 @@
+- Fixed route refresh error `refresh_err: 206` on EV routes whose leg annotations contain only `state_of_charge`.
