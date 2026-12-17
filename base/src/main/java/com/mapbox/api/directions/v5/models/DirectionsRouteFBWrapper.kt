@@ -42,8 +42,9 @@ internal class DirectionsRouteFBWrapper private constructor(
 
     internal val refreshTtl: Int? get() = fb.refreshTtlOrNull(b)
 
-    /** Buffer holding the whole DirectionsRouteContext. */
-    internal val contextByteBuffer: ByteBuffer get() = b.byteBuffer
+    /** Read-only buffer holding the whole DirectionsRouteContext. */
+    internal val contextByteBuffer: ByteBuffer
+        get() = b.byteBuffer.asReadOnlyBuffer().order(ByteOrder.LITTLE_ENDIAN)
 
     internal val contextUuid: String? get() = fbContext.uuid(b)
 
@@ -196,8 +197,9 @@ internal class DirectionsRouteFBWrapper private constructor(
             routeOptions: RouteOptions?,
             bindgenContext: DirectionsRouteContext,
         ): DirectionsRouteFBWrapper? {
-            val buffer = bindgenContext.getData().buffer.order(ByteOrder.LITTLE_ENDIAN)
-            val b = FbBuffer(buffer)
+            val data = bindgenContext.getData()
+            val buffer = data.buffer.order(ByteOrder.LITTLE_ENDIAN)
+            val b = FbBuffer(buffer, owner = data)
             val routeContext = FbDirectionsRouteContext(b.indirect(buffer.position()))
             val fb = routeContext.route(b)
             return when {

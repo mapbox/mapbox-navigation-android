@@ -1,0 +1,1 @@
+- Improved the performance of reading route data when `NavigationOptions.Builder.nativeRouteObject` is enabled, on Android 14 (API level 34) and newer. On Android 8.0 to 13 (API levels 26 to 33), performance may also improve, depending on the device: the SDK checks the device once and otherwise reads route data as before.

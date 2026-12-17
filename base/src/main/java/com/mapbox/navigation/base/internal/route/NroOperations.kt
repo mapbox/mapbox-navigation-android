@@ -4,12 +4,12 @@ import androidx.annotation.RestrictTo
 import com.mapbox.api.directions.v5.models.DirectionsRoute
 import com.mapbox.api.directions.v5.models.DirectionsRouteFBWrapper
 import com.mapbox.api.directions.v5.models.utils.FlatbuffersListWrapper
+import com.mapbox.bindgen.DataRef
 import com.mapbox.directions.accessors.FbBuffer
 import com.mapbox.directions.accessors.route_request.FbIntersectionDistances
 import com.mapbox.directions.accessors.route_request.FbRoute
 import com.mapbox.geojson.Point
 import com.mapbox.navigation.utils.internal.logE
-import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 private const val LOG_CATEGORY = "NRO-OPERATIONS"
@@ -23,7 +23,7 @@ fun DirectionsRoute.getIntersectionsDistancesFromNroOrNull(
             val nativeComputationResult = this.context.getIntersectionsDistances(
                 minimumMetersForIntersectionDensity,
             )
-            val b = nativeComputationResult.buffer.toFbBuffer()
+            val b = nativeComputationResult.toFbBuffer()
             FbIntersectionDistances(b.root()).intersectionsDistancesAsListsOfDouble(b)
         } catch (t: Throwable) {
             logE(LOG_CATEGORY) {
@@ -48,7 +48,7 @@ fun DirectionsRoute.getCompoundManeuverGeometryPointsFromNroOrNull(
                 distanceToCoalesceCompoundManeuvers,
                 distanceToFrameAfterManeuver,
             )
-            val b = nativeComputationResult.buffer.toFbBuffer()
+            val b = nativeComputationResult.toFbBuffer()
             FbRoute(b.root()).toListsOfPoints(b)
         } catch (t: Throwable) {
             logE(LOG_CATEGORY) {
@@ -62,7 +62,7 @@ fun DirectionsRoute.getCompoundManeuverGeometryPointsFromNroOrNull(
     }
 }
 
-private fun ByteBuffer.toFbBuffer() = FbBuffer(order(ByteOrder.LITTLE_ENDIAN))
+private fun DataRef.toFbBuffer() = FbBuffer(buffer.order(ByteOrder.LITTLE_ENDIAN), owner = this)
 
 private fun FbBuffer.root(): Int = indirect(byteBuffer.position())
 

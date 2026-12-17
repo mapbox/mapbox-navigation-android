@@ -22,6 +22,7 @@ import com.mapbox.common.BaseMapboxInitializer
 import com.mapbox.common.TilesetDescriptor
 import com.mapbox.common.dispatchers.SdkDispatchers
 import com.mapbox.common.module.provider.MapboxModuleProvider
+import com.mapbox.directions.accessors.FbBuffer
 import com.mapbox.navigation.base.ExperimentalMapboxNavigationAPI
 import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
 import com.mapbox.navigation.base.extensions.applyDefaultNavigationOptions
@@ -510,6 +511,11 @@ class MapboxNavigation @VisibleForTesting internal constructor(
             NotSupportedForNativeRouteObject(
                 "trafficOverrideOptions.isEnabled = true",
             )
+        }
+        if (navigationOptions.nativeRouteObject) {
+            logI(LOG_CATEGORY) {
+                "Native route object critical native reads: ${FbBuffer.nativeReadsAvailable}"
+            }
         }
 
         val initSectionName = "MapboxNavigation#init-"
