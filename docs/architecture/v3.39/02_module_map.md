@@ -28,7 +28,7 @@ Application, demo, test-harness, instrumentation, and benchmark modules are out 
 
 No module was added, removed or renamed since `3.38.0-rc.1`. Neither `settings.gradle` file changed.
 
-`adasis`, `coordination` and `ui-maps` changed their public API. See the release context summary for detail.
+`coordination` added two Kotlin file-facade classes to its public API. No other library changed its public API. See the release context summary for detail.
 
 ---
 

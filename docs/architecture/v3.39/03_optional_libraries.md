@@ -18,7 +18,7 @@ Optional libraries that depend on another optional library: `coordination-full-h
 
 Five optional libraries declare a native SDK directly: `coordination` (Nav SDK C++), `coordination-full-hd` (Navigation Native, Nav SDK C++ and its full HD artifact), `datainputs`, `roadcam` and `libnavigation-compose-core` (Navigation Native). See `04_native_bridge.md`.
 
-No optional library was added or removed since `3.38.0-rc.1`, and no optional-library dependency or public API changed.
+No optional library was added or removed since `3.38.0-rc.1`, and no optional-library dependency changed. `coordination` added two Kotlin file-facade classes to its public API.
 
 ---
 
