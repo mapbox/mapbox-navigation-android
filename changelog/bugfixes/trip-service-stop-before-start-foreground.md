@@ -1,0 +1,1 @@
+- Fixed a crash with `ForegroundServiceDidNotStartInTimeException` when the trip session stops soon after it started the notification service with `Context.startForegroundService()`. The service now calls `Service.startForeground()` before it stops.

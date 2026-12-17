@@ -21,12 +21,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Default [TripService] implementation
  *
  * @param tripNotification provide contract to communicate with notification
- * @param initializeLambda called when [TripService] has started
+ * @param initializeLambda called when [TripService] has started. Returns true when the service
+ * was started with [Context.startForegroundService], so it must call [Service.startForeground]
+ * before it can be stopped
  * @param terminateLambda called when [TripService] has stopped
  */
 internal class MapboxTripService(
     private val tripNotification: TripNotification,
-    private val initializeLambda: () -> Unit,
+    private val initializeLambda: () -> Boolean,
     private val terminateLambda: () -> Unit,
     threadController: ThreadController,
 ) : TripService {
@@ -36,10 +38,14 @@ internal class MapboxTripService(
 
         private var currentTripNotification: TripNotification? = null
 
+        private var pendingForegroundStartNotification: TripNotification? = null
+
         private val notificationDataObservers = CopyOnWriteArraySet<NotificationDataObserver>()
 
         internal fun registerOneTimeNotificationDataObserver(observer: NotificationDataObserver) {
-            currentTripNotification?.let { tripNotification ->
+            val tripNotification = currentTripNotification ?: pendingForegroundStartNotification
+            pendingForegroundStartNotification = null
+            if (tripNotification != null) {
                 val notificationData = MapboxNotificationData(
                     tripNotification.getNotificationId(),
                     tripNotification.getNotification(),
@@ -53,6 +59,8 @@ internal class MapboxTripService(
         internal fun unregisterOneTimeNotificationDataObserver(observer: NotificationDataObserver) {
             notificationDataObservers.remove(observer)
         }
+
+        internal fun hasActiveTripSession(): Boolean = currentTripNotification != null
     }
 
     private constructor(
@@ -65,9 +73,11 @@ internal class MapboxTripService(
         {
             try {
                 applicationContext.startService(intent)
+                false
             } catch (e: IllegalStateException) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     applicationContext.startForegroundService(intent)
+                    true
                 } else {
                     throw e
                 }
@@ -120,7 +130,9 @@ internal class MapboxTripService(
         when (serviceStarted.compareAndSet(false, true)) {
             true -> {
                 tripNotification.onTripSessionStarted()
-                initializeLambda()
+                if (initializeLambda()) {
+                    pendingForegroundStartNotification = tripNotification
+                }
                 currentTripNotification = tripNotification
                 startNotificationJob()
                 updateNotificationData()
@@ -152,7 +164,9 @@ internal class MapboxTripService(
                 currentTripNotification = null
                 notificationJob?.cancel()
                 notificationJob = null
-                terminateLambda()
+                if (pendingForegroundStartNotification == null) {
+                    terminateLambda()
+                }
                 tripNotification.onTripSessionStopped()
             }
             false -> {

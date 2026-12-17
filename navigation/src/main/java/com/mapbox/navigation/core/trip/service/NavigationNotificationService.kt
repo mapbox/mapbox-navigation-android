@@ -82,6 +82,10 @@ internal class NavigationNotificationService : Service() {
      */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         MapboxTripService.registerOneTimeNotificationDataObserver(notificationDataObserver)
+        if (!MapboxTripService.hasActiveTripSession()) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         return START_STICKY
     }
 

@@ -17,7 +17,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +30,9 @@ class MapboxTripServiceTest {
     private lateinit var service: MapboxTripService
     private val tripNotification: TripNotification = mockk(relaxUnitFun = true)
     private val notification: Notification = mockk()
-    private val initializeLambda: () -> Unit = mockk(relaxed = true)
+    private val initializeLambda: () -> Boolean = mockk {
+        every { this@mockk.invoke() } returns false
+    }
     private val terminateLambda: () -> Unit = mockk(relaxed = true)
     private val logger = mockk<LoggerFrontend>(relaxed = true)
 
@@ -58,6 +62,9 @@ class MapboxTripServiceTest {
     @After
     fun cleanUp() {
         service.stopService()
+        val pendingStartObserver = mockk<NotificationDataObserver>(relaxUnitFun = true)
+        MapboxTripService.registerOneTimeNotificationDataObserver(pendingStartObserver)
+        MapboxTripService.unregisterOneTimeNotificationDataObserver(pendingStartObserver)
     }
 
     @Test
@@ -223,6 +230,76 @@ class MapboxTripServiceTest {
         service.startService()
 
         verify(exactly = 0) { notificationDataObserver.onNotificationUpdated(any()) }
+    }
+
+    @Test
+    fun terminateLambdaNotCalledWhenStopServiceBeforeForegroundStartIsConsumed() {
+        every { initializeLambda() } returns true
+
+        service.startService()
+        service.stopService()
+
+        verify(exactly = 0) { terminateLambda() }
+    }
+
+    @Test
+    fun terminateLambdaCalledWhenStopServiceAfterForegroundStartIsConsumed() {
+        every { initializeLambda() } returns true
+        service.startService()
+        MapboxTripService.registerOneTimeNotificationDataObserver(
+            mockk(relaxUnitFun = true),
+        )
+
+        service.stopService()
+
+        verify(exactly = 1) { terminateLambda() }
+    }
+
+    @Test
+    fun notificationDataObserverInvokedIfRegisteredAfterStopWithPendingForegroundStart() {
+        every { initializeLambda() } returns true
+        service.startService()
+        service.stopService()
+
+        val notificationDataObserver = mockk<NotificationDataObserver>(relaxUnitFun = true)
+        MapboxTripService.registerOneTimeNotificationDataObserver(notificationDataObserver)
+
+        verify(exactly = 1) {
+            notificationDataObserver.onNotificationUpdated(
+                MapboxNotificationData(NOTIFICATION_ID, notification),
+            )
+        }
+    }
+
+    @Test
+    fun notificationDataObserverInvokedOnlyOnceForPendingForegroundStart() {
+        every { initializeLambda() } returns true
+        service.startService()
+        service.stopService()
+        MapboxTripService.registerOneTimeNotificationDataObserver(
+            mockk(relaxUnitFun = true),
+        )
+
+        val notificationDataObserver = mockk<NotificationDataObserver>(relaxUnitFun = true)
+        MapboxTripService.registerOneTimeNotificationDataObserver(notificationDataObserver)
+        MapboxTripService.unregisterOneTimeNotificationDataObserver(notificationDataObserver)
+
+        verify(exactly = 0) { notificationDataObserver.onNotificationUpdated(any()) }
+    }
+
+    @Test
+    fun hasActiveTripSessionTrueWhenServiceStarted() {
+        service.startService()
+
+        assertTrue(MapboxTripService.hasActiveTripSession())
+    }
+
+    @Test
+    fun hasActiveTripSessionFalseWhenServiceStopped() {
+        service.startService()
+        service.stopService()
+
+        assertFalse(MapboxTripService.hasActiveTripSession())
     }
 
     @Test
