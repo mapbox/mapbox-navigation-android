@@ -2,7 +2,7 @@ plugins {
     id 'com.android.library'
     id 'kotlin-android'
     id 'kotlin-kapt'
-    id 'org.jetbrains.kotlin.plugin.serialization' version '1.7.20'
+    alias(libs.plugins.kotlinSerialization)
     id 'org.jetbrains.dokka'
     id 'com.jaredsburrows.license'
     id 'com.mapbox.android.sdk.versions'
@@ -17,7 +17,7 @@ group = project.ext.mapboxArtifactGroupId
 
 android {
     namespace 'com.mapbox.navigation.core'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -29,14 +29,14 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
         consumerProguardFiles 'proguard-rules.pro', "../proguard/proguard-project.pro"
 
         buildConfigField 'String', "MAPBOX_NAVIGATION_VERSION_NAME", String.format("\"%s\"", project.ext.versionName)
-        buildConfigField 'String', "NAV_NATIVE_SDK_VERSION", String.format("\"%s\"", project.ext.version.mapboxNavigator)
+        buildConfigField 'String', "NAV_NATIVE_SDK_VERSION", String.format("\"%s\"", libs.versions.mapboxNavigator.get())
     }
 
     testOptions {
@@ -46,32 +46,32 @@ android {
 }
 
 dependencies {
-    implementation dependenciesList.mapboxAnnotations
-    api dependenciesList.mapboxAndroidCommon
+    implementation libs.mapboxAnnotations
+    api libs.mapboxAndroidCommon
 
     api project(':base')
     api project(':utils')
     implementation project(':navigator')
     runtimeOnly project(':notification')
-    runtimeOnly dependenciesList.mapboxLogger
+    runtimeOnly libs.mapboxLogger
     implementation project(':metrics')
-    implementation dependenciesList.mapboxSdkTurf
-    implementation dependenciesList.mapboxSdkRefreshModels
+    implementation libs.mapboxSdkTurf
+    implementation libs.mapboxSdkRefreshModels
 
-    implementation dependenciesList.kotlinStdLib
-    implementation dependenciesList.kotlinSerialization
-    implementation dependenciesList.coroutinesAndroid
-    implementation dependenciesList.androidStartup
+    implementation libs.kotlinStdLib
+    implementation libs.kotlinSerialization
+    implementation libs.coroutinesAndroid
+    implementation libs.androidStartup
 
-    api dependenciesList.androidXLifecycleRuntime
-    implementation dependenciesList.androidXFragment
-    testImplementation dependenciesList.androidXCore
+    api libs.androidXLifecycleRuntime
+    implementation libs.androidXFragment
+    testImplementation libs.androidXCore
 
     testImplementation project(':libtesting-utils')
     testImplementation project(':libtesting-navigation-base')
     testImplementation project(':libtesting-navigation-util')
     apply from: "../gradle/unit-testing-dependencies.gradle"
-    testImplementation dependenciesList.commonsIO
+    testImplementation libs.commonsIO
 
     testImplementation project(':notification')
 

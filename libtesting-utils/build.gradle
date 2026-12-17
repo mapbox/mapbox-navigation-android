@@ -6,7 +6,7 @@ group = project.ext.mapboxArtifactGroupId
 
 android {
     namespace 'com.mapbox.navigation.testing'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -14,8 +14,8 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'proguard-rules.pro', "../proguard/proguard-project.pro"
     }
@@ -23,13 +23,13 @@ android {
 
 dependencies {
     implementation project(':libtesting-dispatchers')
-    implementation dependenciesList.junit
-    implementation dependenciesList.androidXAnnotation
-    implementation dependenciesList.coroutinesTestAndroid
-    implementation dependenciesList.kotlinReflect
-    implementation dependenciesList.mapboxCommonNative
-    implementation dependenciesList.mockk
-    api dependenciesList.equalsVerifier
-    api dependenciesList.toStringVerifier
+    implementation libs.junit
+    implementation libs.androidXAnnotation
+    implementation libs.coroutinesTestAndroid
+    implementation libs.kotlinReflect
+    implementation libs.mapboxCommonNative
+    implementation libs.mockk
+    api libs.equalsVerifier
+    api libs.toStringVerifier
     implementation 'org.json:json:20210307'
 }

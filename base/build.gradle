@@ -14,7 +14,7 @@ println("Native Route Object default is set to: $nroDefault")
 
 android {
     namespace 'com.mapbox.navigation.base'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -26,8 +26,8 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'proguard-rules.pro', "../proguard/proguard-project.pro"
 
@@ -42,18 +42,18 @@ android {
 
 dependencies {
     implementation(project(':utils'))
-    api dependenciesList.mapboxCommonNative
-    api dependenciesList.mapboxSdkDirectionsModels
-    api dependenciesList.mapboxSdkServicesCore
-    implementation dependenciesList.mapboxSdkServices
-    implementation dependenciesList.mapboxSdkGson
+    api libs.mapboxCommonNative
+    api libs.mapboxSdkDirectionsModels
+    api libs.mapboxSdkServicesCore
+    implementation libs.mapboxSdkServices
+    implementation libs.mapboxSdkGson
     // Navigator
-    implementation dependenciesList.mapboxNavigator
+    implementation libs.mapboxNavigator
 
-    implementation dependenciesList.androidXAnnotation
-    implementation dependenciesList.androidXCoreKtx
-    implementation dependenciesList.coroutinesAndroid
-    implementation dependenciesList.kotlinStdLib
+    implementation libs.androidXAnnotation
+    implementation libs.androidXCoreKtx
+    implementation libs.coroutinesAndroid
+    implementation libs.kotlinStdLib
 
     testImplementation project(':libtesting-utils')
     testImplementation project(':libtesting-navigation-base')

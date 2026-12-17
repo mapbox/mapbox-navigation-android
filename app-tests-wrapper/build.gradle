@@ -2,7 +2,7 @@ apply plugin: 'com.android.application'
 
 android {
     namespace 'com.mapbox.navigation.testswrapper'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility 1.8
@@ -11,8 +11,8 @@ android {
 
     defaultConfig {
         applicationId "com.mapbox.navigation.testswrapper"
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 }

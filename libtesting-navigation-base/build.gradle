@@ -6,7 +6,7 @@ group = project.ext.mapboxArtifactGroupId
 
 android {
     namespace 'com.mapbox.navigation.testing'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -14,8 +14,8 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'proguard-rules.pro', "../proguard/proguard-project.pro"
     }
@@ -26,9 +26,9 @@ dependencies {
     implementation project(':libtesting-navigation-util')
     // testing modules should not transitively bring in project dependencies
     compileOnly(project(':base'))
-    compileOnly dependenciesList.mapboxCommonNative
+    compileOnly libs.mapboxCommonNative
     compileOnly(project(':utils'))
-    implementation dependenciesList.coroutinesAndroid
-    implementation dependenciesList.junit
-    implementation dependenciesList.mockk
+    implementation libs.coroutinesAndroid
+    implementation libs.junit
+    implementation libs.mockk
 }

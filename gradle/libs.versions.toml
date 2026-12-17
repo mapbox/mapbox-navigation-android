@@ -1,0 +1,253 @@
+# Versions and coordinates shared by every build script, available there as `libs`.
+#
+# The Mapbox libraries in the `mapboxNdkLibraries` bundle ship native code and are published once
+# per NDK major: unsuffixed for NDK 23 and with an `-ndk27` artifact ID suffix for NDK 27. They are
+# declared here unsuffixed; with -PndkMajor=27, gradle/mapbox-ndk.gradle.kts adds the suffix to the
+# declared dependencies. A native library missing from the bundle would stay unsuffixed for NDK 27.
+#
+# The Gradle plugins are the "Gradle plugins" entries under [libraries]: both root build scripts put
+# them on their buildscript classpath.
+
+[versions]
+minSdkVersion = "21"
+targetSdkVersion = "37"
+compileSdkVersion = "37"
+carMinSdkVersion = "23"
+# Vulkan-enabled builds resolve android-core-vulkan, whose minSdk is 31 (Android 12+).
+carVulkanMinSdkVersion = "31"
+
+# Release tooling rewrites the part after the major version of these five entries, which all share
+# the same Mapbox SDK snapshot or release suffix. Keep each one on a single line.
+mapboxMapSdk = "11.39.0-SNAPSHOT-12-17--12-35.git-29c7134"
+mapboxNavigator = "324.39.0-SNAPSHOT-12-17--12-35.git-29c7134"
+mapboxCommonNative = "24.39.0-SNAPSHOT-12-17--12-35.git-29c7134"
+mapboxNavSdkCpp = "0.39.0-SNAPSHOT-12-17--12-35.git-29c7134"
+mapboxSearch = "2.39.0-SNAPSHOT-12-17--12-35.git-29c7134"
+
+mapboxSdkServices = "7.10.1"
+mapboxSdkGson = "0.0.4"
+mapboxBaseAndroid = "0.12.0"
+mapboxPlatformAnnotations = "0.3.0"
+androidXActivity = "1.7.1"
+androidXActivityCompose = "1.9.2"
+androidXLifecycle = "2.4.0"
+androidXCoreVersion = "1.6.0"
+androidXArchCoreVersion = "2.1.0"
+androidXAppCompatVersion = "1.3.1"
+androidXAnnotationVersion = "1.2.0"
+androidXFragmentVersion = "1.4.0"
+androidXDataStore = "1.0.0"
+androidXWorkManager = "2.10.5"
+androidXAsyncInflater = "1.0.0"
+androidXCar = "1.7.0"
+cardViewVersion = "1.0.0"
+materialDesignVersion = "1.1.0"
+compose = "1.4.2"
+composeCompiler = "1.3.2"
+junit = "4.12"
+constraintLayout = "1.1.3"
+mockito = "2.23.4"
+mockkVersion = "1.12.1"
+leakCanaryVersion = "2.9.1"
+commonsIO = "2.6"
+robolectric = "4.15.1"
+mockwebserver = "4.10.0"
+gmsLocation = "17.0.0"
+ktlint = "0.47.1"
+kotlin = "1.7.20"
+firebaseCrashlytics = "18.6.0"
+multidex = "2.0.1"
+coroutinesAndroid = "1.6.4"
+androidxTestJunit = "1.1.5"
+androidxTest = "1.5.2"
+androidxTestCore = "1.5.0"
+androidxTestRules = "1.5.0"
+androidxTestOrchestrator = "1.4.2"
+barista = "4.2.0"
+svgParser = "1.4"
+androidStartup = "1.0.0"
+glide = "4.13.2"
+kaspresso = "1.5.3"
+microbenchmark = "1.2.4"
+equalsVerifier = "3.15.8"
+toStringVerifier = "1.4.8"
+kotlinDateTime = "0.4.1"
+kotlinSerialization = "1.3.1"
+coilVersion = "2.4.0"
+microsoftCognitiveSpeech = "1.34.0"
+lottie = "6.0.0"
+
+# Gradle plugins. `kotlin` and `microbenchmark` above are shared with their libraries.
+androidGradlePlugin = "8.10.1"
+detekt = "1.23.7"
+dependencyGraph = "0.8.0"
+dependencyUpdates = "0.29.0"
+license = "0.8.80"
+# Used by license. Add this dependency explicitly,
+# because the version used by license has been removed from the repository.
+# This dependency may be removed when we bump license version.
+kotlinHtmlJvm = "0.7.3"
+jacoco = "0.8.12"
+kover = "0.9.1"
+googleServices = "4.4.2"
+mapboxSdkVersions = "1.1.5"
+dokka = "1.9.20"
+mapboxSdkRegistry = "2.0.0"
+mapboxAccessToken = "0.5.0"
+mapboxNativeDownload = "0.5.6"
+firebaseCrashlyticsPlugin = "3.0.3"
+
+[libraries]
+# Mapbox libraries that ship native code: see the mapboxNdkLibraries bundle.
+mapboxMapSdk = { module = "com.mapbox.maps:android", version.ref = "mapboxMapSdk" }
+mapboxMapsAndroidAuto = { module = "com.mapbox.extension:maps-androidauto", version.ref = "mapboxMapSdk" }
+mapboxMapsExtensionCompose = { module = "com.mapbox.extension:maps-compose", version.ref = "mapboxMapSdk" }
+mapboxNavigator = { module = "com.mapbox.navigator:dash-native", version.ref = "mapboxNavigator" }
+mapboxEvPlanner = { module = "com.mapbox.navigator:dash-ev-planner", version.ref = "mapboxNavigator" }
+mapboxCommonNative = { module = "com.mapbox.common:common", version.ref = "mapboxCommonNative" }
+mapboxSearch = { module = "com.mapbox.search:mapbox-search-android", version.ref = "mapboxSearch" }
+mapboxOfflineSearch = { module = "com.mapbox.search:offline", version.ref = "mapboxSearch" }
+mapboxNavSdkCpp = { module = "com.mapbox.navsdk:sdk", version.ref = "mapboxNavSdkCpp" }
+mapboxNavSdkFullHdCpp = { module = "com.mapbox.navsdk:navsdk-hd", version.ref = "mapboxNavSdkCpp" }
+mapboxMapGptExpAndroid = { module = "com.mapbox.mapgpt.experimental:mapgpt", version.ref = "mapboxCommonNative" }
+
+# mapbox
+mapboxSdkServices = { module = "com.mapbox.mapboxsdk:mapbox-sdk-services", version.ref = "mapboxSdkServices" }
+mapboxSdkServicesCore = { module = "com.mapbox.mapboxsdk:mapbox-sdk-core", version.ref = "mapboxSdkServices" }
+mapboxSdkGeoJSON = { module = "com.mapbox.mapboxsdk:mapbox-sdk-geojson", version.ref = "mapboxSdkServices" }
+mapboxSdkTurf = { module = "com.mapbox.mapboxsdk:mapbox-sdk-turf", version.ref = "mapboxSdkServices" }
+mapboxSdkDirectionsModels = { module = "com.mapbox.mapboxsdk:mapbox-sdk-directions-models", version.ref = "mapboxSdkServices" }
+mapboxSdkRefreshModels = { module = "com.mapbox.mapboxsdk:mapbox-sdk-directions-refresh-models", version.ref = "mapboxSdkServices" }
+mapboxSdkGson = { module = "com.mapbox.mapboxsdk:auto-value-gson-runtime", version.ref = "mapboxSdkGson" }
+
+mapboxPlatformAnnotations = { module = "com.mapbox.annotation:annotation", version.ref = "mapboxPlatformAnnotations" }
+mapboxAnnotations = { module = "com.mapbox.base:annotations", version.ref = "mapboxBaseAndroid" }
+mapboxAnnotationsProcessor = { module = "com.mapbox.base:annotations-processor", version.ref = "mapboxBaseAndroid" }
+mapboxAndroidCommon = { module = "com.mapbox.base:common", version.ref = "mapboxBaseAndroid" }
+mapboxLogger = { module = "com.mapbox.common:logger", version.ref = "mapboxBaseAndroid" }
+
+# Kotlin
+kotlinStdLib = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
+kotlinReflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
+
+# Coroutines and Channels
+coroutinesAndroid = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutinesAndroid" }
+coroutinesTestAndroid = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesAndroid" }
+coroutinesCore = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutinesAndroid" }
+
+# code style
+ktlint = { module = "com.pinterest:ktlint", version.ref = "ktlint" }
+detektCli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }
+
+# support
+androidXAnnotation = { module = "androidx.annotation:annotation", version.ref = "androidXAnnotationVersion" }
+androidXAppCompat = { module = "androidx.appcompat:appcompat", version.ref = "androidXAppCompatVersion" }
+androidXCore = { module = "androidx.core:core", version.ref = "androidXCoreVersion" }
+androidXCoreKtx = { module = "androidx.core:core-ktx", version.ref = "androidXCoreVersion" }
+materialDesign = { module = "com.google.android.material:material", version.ref = "materialDesignVersion" }
+androidXCardView = { module = "androidx.cardview:cardview", version.ref = "cardViewVersion" }
+androidXConstraintLayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintLayout" }
+androidStartup = { module = "androidx.startup:startup-runtime", version.ref = "androidStartup" }
+androidXFragment = { module = "androidx.fragment:fragment-ktx", version.ref = "androidXFragmentVersion" }
+androidXArchCoreTesting = { module = "androidx.arch.core:core-testing", version.ref = "androidXArchCoreVersion" }
+androidXDataStore = { module = "androidx.datastore:datastore-preferences", version.ref = "androidXDataStore" }
+androidXWorkManager = { module = "androidx.work:work-runtime-ktx", version.ref = "androidXWorkManager" }
+androidXAsyncInflater = { module = "androidx.asynclayoutinflater:asynclayoutinflater", version.ref = "androidXAsyncInflater" }
+androidXActivity = { module = "androidx.activity:activity-ktx", version.ref = "androidXActivity" }
+androidXActivityCompose = { module = "androidx.activity:activity-compose", version.ref = "androidXActivityCompose" }
+androidXCarApp = { module = "androidx.car.app:app", version.ref = "androidXCar" }
+
+# compose
+composeUi = { module = "androidx.compose.ui:ui", version.ref = "compose" }
+composeFoundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
+coilCompose = { module = "io.coil-kt:coil-compose", version.ref = "coilVersion" }
+
+# lifecycle
+androidXLifecycleRuntime = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidXLifecycle" }
+androidXLifecycleLivedata = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "androidXLifecycle" }
+androidXLifecycleViewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidXLifecycle" }
+androidXLifecycleTesting = { module = "androidx.lifecycle:lifecycle-runtime-testing", version.ref = "androidXLifecycle" }
+
+# square crew
+leakCanaryDebug = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakCanaryVersion" }
+
+# instrumentation test
+testRunner = { module = "androidx.test:runner", version.ref = "androidxTest" }
+testOrchestrator = { module = "androidx.test:orchestrator", version.ref = "androidxTestOrchestrator" }
+testRules = { module = "androidx.test:rules", version.ref = "androidxTestRules" }
+androidxTestJunit = { module = "androidx.test.ext:junit", version.ref = "androidxTestJunit" }
+barista = { module = "com.adevinta.android:barista", version.ref = "barista" }
+microbenchmark = { module = "androidx.benchmark:benchmark-junit4", version.ref = "microbenchmark" }
+
+# screenshot tests
+kaspresso = { module = "com.kaspersky.android-components:kaspresso", version.ref = "kaspresso" }
+
+# unit test
+junit = { module = "junit:junit", version.ref = "junit" }
+mockito = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockkVersion" }
+mockkAndroid = { module = "io.mockk:mockk-android", version.ref = "mockkVersion" }
+commonsIO = { module = "commons-io:commons-io", version.ref = "commonsIO" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "mockwebserver" }
+androidxTestCore = { module = "androidx.test:core", version.ref = "androidxTestCore" }
+equalsVerifier = { module = "nl.jqno.equalsverifier:equalsverifier", version.ref = "equalsVerifier" }
+toStringVerifier = { module = "com.jparams:to-string-verifier", version.ref = "toStringVerifier" }
+
+# play services
+gmsLocation = { module = "com.google.android.gms:play-services-location", version.ref = "gmsLocation" }
+
+multidex = { module = "androidx.multidex:multidex", version.ref = "multidex" }
+
+svgParser = { module = "com.caverock:androidsvg-aar", version.ref = "svgParser" }
+
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
+
+# Test app crashlytics
+firebaseCrashlyticsNdk = { module = "com.google.firebase:firebase-crashlytics-ndk", version.ref = "firebaseCrashlytics" }
+
+kotlinXDateTime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinDateTime" }
+kotlinSerialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinSerialization" }
+
+microsoftCognitiveSpeech = { module = "com.microsoft.cognitiveservices.speech:client-sdk", version.ref = "microsoftCognitiveSpeech" }
+lottie = { module = "com.airbnb.android:lottie-compose", version.ref = "lottie" }
+
+# Gradle plugins
+androidGradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "androidGradlePlugin" }
+kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+dependencyUpdatesPlugin = { module = "com.github.ben-manes:gradle-versions-plugin", version.ref = "dependencyUpdates" }
+dependencyGraphPlugin = { module = "com.vanniktech:gradle-dependency-graph-generator-plugin", version.ref = "dependencyGraph" }
+jacocoCore = { module = "org.jacoco:org.jacoco.core", version.ref = "jacoco" }
+koverPlugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
+googleServicesPlugin = { module = "com.google.gms:google-services", version.ref = "googleServices" }
+licensePlugin = { module = "com.jaredsburrows:gradle-license-plugin", version.ref = "license" }
+# Used by license. Add this dependency explicitly,
+# because the version used by license has been removed from the repository.
+# This dependency may be removed when we bump license version.
+kotlinHtmlJvm = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version.ref = "kotlinHtmlJvm" }
+mapboxSdkVersionsPlugin = { module = "com.mapbox.mapboxsdk:mapbox-android-sdk-versions", version.ref = "mapboxSdkVersions" }
+mapboxSdkRegistryPlugin = { module = "com.mapbox.gradle.plugins:sdk-registry", version.ref = "mapboxSdkRegistry" }
+mapboxAccessTokenPlugin = { module = "com.mapbox.gradle.plugins:access-token", version.ref = "mapboxAccessToken" }
+mapboxNativeDownloadPlugin = { module = "com.mapbox.gradle.plugins:native-download", version.ref = "mapboxNativeDownload" }
+dokkaPlugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version.ref = "dokka" }
+firebaseCrashlyticsPlugin = { module = "com.google.firebase:firebase-crashlytics-gradle", version.ref = "firebaseCrashlyticsPlugin" }
+microbenchmarkPlugin = { module = "androidx.benchmark:benchmark-gradle-plugin", version.ref = "microbenchmark" }
+
+[bundles]
+# Published once per NDK major, with an `-ndk27` artifact ID suffix for NDK 27; see the header.
+mapboxNdkLibraries = [
+    "mapboxMapSdk",
+    "mapboxMapsAndroidAuto",
+    "mapboxMapsExtensionCompose",
+    "mapboxNavigator",
+    "mapboxEvPlanner",
+    "mapboxCommonNative",
+    "mapboxSearch",
+    "mapboxOfflineSearch",
+    "mapboxNavSdkCpp",
+    "mapboxNavSdkFullHdCpp",
+    "mapboxMapGptExpAndroid",
+]
+
+[plugins]
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

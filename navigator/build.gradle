@@ -9,7 +9,7 @@ group = project.ext.mapboxArtifactGroupId
 
 android {
     namespace 'com.mapbox.navigation.navigator'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -18,8 +18,8 @@ android {
 
     defaultConfig {
         testApplicationId "com.mapbox.navigation.navigator.test"
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'proguard-rules.pro', "../proguard/proguard-project.pro"
     }
@@ -38,19 +38,19 @@ dependencies {
     implementation(project(':utils'))
 
     // mapbox-java GeoJSON
-    api dependenciesList.mapboxSdkGeoJSON
-    implementation dependenciesList.mapboxSdkRefreshModels
+    api libs.mapboxSdkGeoJSON
+    implementation libs.mapboxSdkRefreshModels
 
     // The on-device planner is the separate ev-offline artifact.
-    api dependenciesList.mapboxNavigator
+    api libs.mapboxNavigator
 
-    implementation dependenciesList.mapboxAndroidCommon
+    implementation libs.mapboxAndroidCommon
 
-    implementation dependenciesList.kotlinStdLib
+    implementation libs.kotlinStdLib
 
-    implementation dependenciesList.androidXAnnotation
+    implementation libs.androidXAnnotation
 
-    implementation dependenciesList.coroutinesCore
+    implementation libs.coroutinesCore
 
     testImplementation(project(':libtesting-utils'))
     testImplementation project(':libtesting-navigation-util')
@@ -58,8 +58,8 @@ dependencies {
     apply from: "../gradle/unit-testing-dependencies.gradle"
     // instrumentation tests
     androidTestImplementation project(':libtesting-ui')
-    androidTestImplementation dependenciesList.testRunner
-    androidTestUtil dependenciesList.testOrchestrator
+    androidTestImplementation libs.testRunner
+    androidTestUtil libs.testOrchestrator
 }
 
 apply from: "../gradle/track-public-apis.gradle"

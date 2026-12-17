@@ -1,11 +1,13 @@
-apply from: "$rootDir/gradle/dependencies.gradle"
+// Read from the root project: when this script is applied from the root build script's
+// subprojects { } block, the subproject doesn't have the catalog extension yet.
+def libs = rootProject.libs
 
 configurations {
     ktlint
 }
 
 dependencies {
-    ktlint dependenciesList.ktlint
+    ktlint libs.ktlint
 }
 
 def inputFiles = project.fileTree(dir: "src", include: "**/*.kt")

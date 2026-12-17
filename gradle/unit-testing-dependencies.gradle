@@ -1,12 +1,16 @@
+// Read from the root project: when this script is applied from the root build script's
+// subprojects { } block, the subproject doesn't have the catalog extension yet.
+def libs = rootProject.libs
+
 dependencies {
-    testImplementation dependenciesList.androidxTestJunit
-    testImplementation dependenciesList.junit
-    testImplementation dependenciesList.coroutinesTestAndroid
-    testImplementation dependenciesList.mockk
-    testImplementation dependenciesList.mockito
-    testImplementation dependenciesList.robolectric
-    testImplementation dependenciesList.kotlinReflect
-    testImplementation dependenciesList.mockwebserver
+    testImplementation libs.androidxTestJunit
+    testImplementation libs.junit
+    testImplementation libs.coroutinesTestAndroid
+    testImplementation libs.mockk
+    testImplementation libs.mockito
+    testImplementation libs.robolectric
+    testImplementation libs.kotlinReflect
+    testImplementation libs.mockwebserver
 }
 
 def robolectricRepoUrl = System.getenv('ROBOLECTRIC_MAVEN_REPO_URL')

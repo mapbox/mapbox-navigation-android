@@ -9,7 +9,7 @@ group = project.ext.mapboxArtifactGroupId
 
 android {
     namespace 'com.mapbox.navigation.testing.router'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -17,8 +17,8 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'proguard-rules.pro', "../proguard/proguard-project.pro"
     }
@@ -27,12 +27,12 @@ android {
 dependencies {
     api project(':libnavigation-android')
 
-    implementation dependenciesList.multidex
-    api dependenciesList.androidxTestJunit
-    api dependenciesList.junit
-    api dependenciesList.androidXConstraintLayout
-    api dependenciesList.mapboxCommonNative
-    api dependenciesList.coroutinesAndroid
+    implementation libs.multidex
+    api libs.androidxTestJunit
+    api libs.junit
+    api libs.androidXConstraintLayout
+    api libs.mapboxCommonNative
+    api libs.coroutinesAndroid
     testImplementation project(':libtesting-navigation-base')
     testImplementation project(':libtesting-utils')
 }

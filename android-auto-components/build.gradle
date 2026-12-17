@@ -16,7 +16,7 @@ group = project.ext.mapboxArtifactGroupId
 
 android {
     namespace 'com.mapbox.navigation.ui.androidauto'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -25,8 +25,8 @@ android {
 
     defaultConfig {
         testApplicationId "com.mapbox.navigation.extensions.test"
-        minSdkVersion androidVersions.carMinSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.carMinSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'proguard-rules.pro', "../proguard/proguard-project.pro"
     }
@@ -51,28 +51,28 @@ dependencies {
     implementation(project(':libnavigation-android'))
     implementation(project(':utils'))
 
-    api(dependenciesList.mapboxMapsAndroidAuto)
-    api dependenciesList.mapboxSearch
+    api(libs.mapboxMapsAndroidAuto)
+    api libs.mapboxSearch
 
-    implementation dependenciesList.androidXCore
-    implementation dependenciesList.androidXAppCompat
+    implementation libs.androidXCore
+    implementation libs.androidXAppCompat
     // mapboxMapsAndroidAuto has an outdated androidXCarApp dependency,
     // so we need to add new version here to use the latest features
-    implementation dependenciesList.androidXCarApp
-    implementation dependenciesList.glide
+    implementation libs.androidXCarApp
+    implementation libs.glide
 
     testImplementation(project(':libtesting-utils'))
     testImplementation project(':libtesting-navigation-util')
     testImplementation project(':libtesting-dispatchers')
-    testImplementation dependenciesList.androidXLifecycleTesting
+    testImplementation libs.androidXLifecycleTesting
     apply from: "$rootDir/gradle/unit-testing-dependencies.gradle"
     // instrumentation tests
     androidTestImplementation project(':libtesting-ui')
-    androidTestImplementation dependenciesList.testRunner
-    androidTestImplementation dependenciesList.testRules
-    androidTestImplementation dependenciesList.androidxTestCore
-    androidTestImplementation dependenciesList.mockkAndroid
-    androidTestUtil dependenciesList.testOrchestrator
+    androidTestImplementation libs.testRunner
+    androidTestImplementation libs.testRules
+    androidTestImplementation libs.androidxTestCore
+    androidTestImplementation libs.mockkAndroid
+    androidTestUtil libs.testOrchestrator
 }
 
 dokkaHtmlPartial {

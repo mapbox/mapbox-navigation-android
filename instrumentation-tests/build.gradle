@@ -5,7 +5,7 @@ apply from: "../gradle/ktlint.gradle"
 
 android {
     namespace 'com.mapbox.navigation.instrumentation_tests'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -14,8 +14,8 @@ android {
 
     defaultConfig {
         applicationId "com.mapbox.navigation.instrumentation_tests"
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         multiDexEnabled true
         versionCode 1
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -64,31 +64,31 @@ dependencies {
     androidTestImplementation project(':libtesting-ui')
     androidTestImplementation project(":libtesting-navigation-core-utils")
     androidTestImplementation project(':libtesting-router')
-    androidTestImplementation dependenciesList.testRunner
-    androidTestImplementation dependenciesList.mapboxNavigator
-    androidTestImplementation dependenciesList.mapboxOfflineSearch
-    androidTestUtil dependenciesList.testOrchestrator
+    androidTestImplementation libs.testRunner
+    androidTestImplementation libs.mapboxNavigator
+    androidTestImplementation libs.mapboxOfflineSearch
+    androidTestUtil libs.testOrchestrator
     implementation project(":libtesting-resources")
 
     // Kotlin support
-    implementation dependenciesList.kotlinStdLib
+    implementation libs.kotlinStdLib
 
     // Coroutines
-    implementation dependenciesList.coroutinesAndroid
+    implementation libs.coroutinesAndroid
 
     // Support libraries
-    implementation dependenciesList.androidXCore
-    implementation dependenciesList.materialDesign
-    implementation dependenciesList.androidXAppCompat
-    implementation dependenciesList.androidXCardView
-    implementation dependenciesList.androidXConstraintLayout
-    implementation dependenciesList.androidXFragment
-    implementation dependenciesList.androidXLifecycleLivedata
-    implementation dependenciesList.androidXLifecycleRuntime
+    implementation libs.androidXCore
+    implementation libs.materialDesign
+    implementation libs.androidXAppCompat
+    implementation libs.androidXCardView
+    implementation libs.androidXConstraintLayout
+    implementation libs.androidXFragment
+    implementation libs.androidXLifecycleLivedata
+    implementation libs.androidXLifecycleRuntime
 
-    implementation dependenciesList.gmsLocation
+    implementation libs.gmsLocation
 
-    implementation dependenciesList.multidex
+    implementation libs.multidex
 }
 
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).all {

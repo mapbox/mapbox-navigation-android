@@ -15,7 +15,7 @@ group = project.ext.mapboxArtifactGroupId
 
 android {
     namespace 'com.mapbox.navigation.driver.notification'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -27,8 +27,8 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'proguard-rules.pro', "../proguard/proguard-project.pro"
     }
@@ -41,11 +41,11 @@ android {
 
 dependencies {
 
-    implementation dependenciesList.mapboxSdkTurf
+    implementation libs.mapboxSdkTurf
     implementation project(':navigation')
-    testImplementation dependenciesList.androidxTestJunit
-    testImplementation dependenciesList.coroutinesTestAndroid
-    testImplementation dependenciesList.mockk
+    testImplementation libs.androidxTestJunit
+    testImplementation libs.coroutinesTestAndroid
+    testImplementation libs.mockk
     testImplementation project(':libtesting-utils')
     testImplementation project(':libtesting-navigation-base')
     testImplementation project(':libtesting-navigation-util')

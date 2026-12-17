@@ -8,7 +8,7 @@ group = project.ext.mapboxArtifactGroupId
 
 android {
     namespace 'com.mapbox.navigation.utils'
-    compileSdkVersion androidVersions.compileSdkVersion
+    compileSdkVersion libs.versions.compileSdkVersion.get().toInteger()
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -20,22 +20,22 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion androidVersions.minSdkVersion
-        targetSdkVersion androidVersions.targetSdkVersion
+        minSdkVersion libs.versions.minSdkVersion.get().toInteger()
+        targetSdkVersion libs.versions.targetSdkVersion.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'proguard-rules.pro', "../proguard/proguard-project.pro"
     }
 }
 
 dependencies {
-    implementation dependenciesList.kotlinStdLib
-    implementation dependenciesList.coroutinesAndroid
-    implementation dependenciesList.androidXCore
-    api dependenciesList.mapboxSdkDirectionsModels
-    api dependenciesList.mapboxCommonNative
-    api dependenciesList.mapboxAndroidCommon
-    implementation dependenciesList.mapboxAnnotations
-    implementation dependenciesList.mapboxSdkServices
+    implementation libs.kotlinStdLib
+    implementation libs.coroutinesAndroid
+    implementation libs.androidXCore
+    api libs.mapboxSdkDirectionsModels
+    api libs.mapboxCommonNative
+    api libs.mapboxAndroidCommon
+    implementation libs.mapboxAnnotations
+    implementation libs.mapboxSdkServices
 
     apply from: "../gradle/unit-testing-dependencies.gradle"
     testImplementation project(':libtesting-utils')
