@@ -14,6 +14,7 @@ import com.mapbox.navigation.utils.internal.ThreadController
 import com.mapbox.navigation.utils.internal.logD
 import com.mapbox.navigation.utils.internal.logE
 import com.mapbox.navigation.utils.internal.logI
+import com.mapbox.navigation.utils.internal.logW
 import com.mapbox.navigator.RouteAlternative
 import com.mapbox.navigator.RouteAlternativesObserver
 import com.mapbox.navigator.RouteInterface
@@ -143,6 +144,13 @@ internal class RouteAlternativesController(
         override fun onError(message: String) {
             logE(LOG_CATEGORY) {
                 "error in native RouteAlternativesObserver: $message"
+            }
+        }
+
+        override fun onNoAlternativesForTrigger(triggerReason: String, stationId: String?) {
+            // TODO: adopt by notifying SDK users that no alternative was found
+            logW(LOG_CATEGORY) {
+                "no alternatives for $triggerReason, stationId=$stationId"
             }
         }
     }
