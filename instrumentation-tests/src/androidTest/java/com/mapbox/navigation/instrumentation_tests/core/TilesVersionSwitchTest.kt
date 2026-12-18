@@ -242,7 +242,61 @@ class TilesVersionSwitchTest : BaseCoreNoCleanUpTest() {
         }
     }
 
+    /**
+     * Verifies that switching to the offline fallback tiles version keeps the last known location
+     * when no new location arrives after the switch, as on a device without a GNSS fix.
+     * The location matcher must keep reporting that location, not an empty (0,0) one.
+     */
+    @Test
+    fun location_is_kept_when_switching_to_fallback_tiles_version_without_new_locations() =
+        sdkTest(120_000) {
+            val originLocation =
+                RoutesProvider.near_munich_with_waypoints(context).routeWaypoints.first()
+            val tilesVersion =
+                context.unpackTiles(Tileset.NearMunich)[TileDataDomain.NAVIGATION]!!
+            withMapboxNavigation(
+                tileStore = createTileStoreWithFastRetryBackoff(),
+                historyRecorderRule = mapboxHistoryTestRule,
+            ) { navigation ->
+                val fallbackSwitch = async(start = CoroutineStart.UNDISPATCHED) {
+                    navigation.versionSwitchObserver().first { it == tilesVersion }
+                }
+
+                navigation.startTripSession()
+                // the only location of the test: nothing else is pushed after it
+                mockLocationUpdatesRule.pushLocationUpdate {
+                    latitude = originLocation.latitude()
+                    longitude = originLocation.longitude()
+                }
+
+                fallbackSwitch.await()
+
+                // with no new location the matcher results come from status polling only
+                val locationsAfterSwitch = withTimeout(30.seconds) {
+                    navigation.flowLocationMatcherResult().take(3).toList()
+                }
+                locationsAfterSwitch.forEach { result ->
+                    val location = result.enhancedLocation
+                    assertEquals(
+                        "latitude after the switch: $location",
+                        originLocation.latitude(),
+                        location.latitude,
+                        LOCATION_TOLERANCE_DEGREES,
+                    )
+                    assertEquals(
+                        "longitude after the switch: $location",
+                        originLocation.longitude(),
+                        location.longitude,
+                        LOCATION_TOLERANCE_DEGREES,
+                    )
+                }
+            }
+        }
+
     private companion object {
+        // map matching may move the location onto the road, about 100 m at most here
+        const val LOCATION_TOLERANCE_DEGREES = 0.001
+
         // long enough to never expire on its own: the test ends the hold itself
         const val RESPONSE_HOLD_MILLIS = 60_000L
     }
