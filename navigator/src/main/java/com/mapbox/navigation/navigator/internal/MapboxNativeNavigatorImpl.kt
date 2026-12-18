@@ -690,6 +690,11 @@ class MapboxNativeNavigatorImpl(
         navigator.config().mutableSettings().setVehicleType(type)
     }
 
+    override fun setAvoidManeuverSeconds(seconds: Float) {
+        if (warnIfShutdown("setAvoidManeuverSeconds")) return
+        navigator.config().mutableSettings().setAvoidManeuverSeconds(seconds)
+    }
+
     override fun setAdasisMessageCallback(
         callback: ADASISv2MessageCallback,
         adasisConfig: AdasisConfig,

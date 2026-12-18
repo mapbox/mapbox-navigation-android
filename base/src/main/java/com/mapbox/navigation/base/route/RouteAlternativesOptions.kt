@@ -17,16 +17,22 @@ import java.util.concurrent.TimeUnit
  *   - The trip session is not started
  *
  * @param intervalMillis The interval in milliseconds, default is 5 min. Minimum is 30 seconds.
- * @param avoidManeuverSeconds a radius in seconds around origin point where need to
- * avoid any significant maneuvers. Unit is seconds, default is 8 second.
+ * @param avoidManeuverSeconds deprecated and has no effect, use
+ * [com.mapbox.navigation.base.options.RerouteOptions.avoidManeuverSeconds], which applies to
+ * reroute, continuous alternatives and back-online requests.
  */
 class RouteAlternativesOptions private constructor(
     val intervalMillis: Long,
+    @Deprecated(
+        message = "Has no effect. Use RerouteOptions.avoidManeuverSeconds, which applies to " +
+            "reroute, continuous alternatives and back-online requests.",
+    )
     val avoidManeuverSeconds: Int,
 ) {
     /**
      * @return the builder that created the [RouteAlternativesOptions]
      */
+    @Suppress("DEPRECATION")
     fun toBuilder(): Builder = Builder().apply {
         intervalMillis(intervalMillis)
         avoidManeuverSeconds(avoidManeuverSeconds)
@@ -35,6 +41,7 @@ class RouteAlternativesOptions private constructor(
     /**
      * Regenerate whenever a change is made
      */
+    @Suppress("DEPRECATION")
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
@@ -50,6 +57,7 @@ class RouteAlternativesOptions private constructor(
     /**
      * Regenerate whenever a change is made
      */
+    @Suppress("DEPRECATION")
     override fun hashCode(): Int {
         var result = intervalMillis.hashCode()
         result = 31 * result + avoidManeuverSeconds
@@ -59,8 +67,9 @@ class RouteAlternativesOptions private constructor(
     /**
      * Returns a string representation of the object.
      */
+    @Suppress("DEPRECATION")
     override fun toString(): String {
-        return "RouteRefreshOptions(" +
+        return "RouteAlternativesOptions(" +
             "intervalMillis=$intervalMillis, " +
             "avoidManeuverSeconds=$avoidManeuverSeconds" +
             ")"
@@ -91,8 +100,16 @@ class RouteAlternativesOptions private constructor(
          *
          * Default value is **8**.
          *
+         * Deprecated and has no effect: use
+         * [com.mapbox.navigation.base.options.RerouteOptions.Builder.avoidManeuverSeconds], which
+         * applies to reroute, continuous alternatives and back-online requests.
+         *
          * @throws IllegalStateException if provided value is less than **0**
          */
+        @Deprecated(
+            message = "Has no effect. Use RerouteOptions.Builder.avoidManeuverSeconds, which " +
+                "applies to reroute, continuous alternatives and back-online requests.",
+        )
         fun avoidManeuverSeconds(avoidManeuverSeconds: Int): Builder = apply {
             check(avoidManeuverSeconds >= MINIMUM_AVOID_MANEUVER_SECONDS) {
                 "avoidManeuverSeconds out of range" +

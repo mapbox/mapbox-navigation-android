@@ -91,8 +91,10 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
+import okhttp3.HttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -1639,6 +1641,113 @@ class CoreRerouteTest : BaseCoreNoCleanUpTest() {
     }
 
     /**
+     * Verifies that a reroute request triggered while the vehicle moves fast enough carries
+     * `avoid_maneuver_radius`, derived from
+     * [com.mapbox.navigation.base.options.RerouteOptions.avoidManeuverSeconds] and the speed.
+     */
+    @Test
+    fun reroute_request_has_avoid_maneuver_radius() = sdkTest {
+        val rerouteRequestUrl = rerouteRequestUrlWhileMoving(avoidManeuverSeconds = null)
+
+        val radius = rerouteRequestUrl.queryParameter("avoid_maneuver_radius")?.toDoubleOrNull()
+        assertTrue(
+            "unexpected avoid_maneuver_radius in reroute request: $rerouteRequestUrl",
+            radius != null && radius > 0.0,
+        )
+    }
+
+    /**
+     * Verifies that
+     * [com.mapbox.navigation.base.options.RerouteOptions.avoidManeuverSeconds] set to 0 disables the
+     * `avoid_maneuver_radius` parameter of reroute requests.
+     */
+    @Test
+    fun reroute_request_has_no_avoid_maneuver_radius_when_disabled() = sdkTest {
+        val rerouteRequestUrl = rerouteRequestUrlWhileMoving(avoidManeuverSeconds = 0)
+
+        assertNull(rerouteRequestUrl.queryParameter("avoid_maneuver_radius"))
+    }
+
+    /**
+     * Verifies that the deprecated
+     * [com.mapbox.navigation.base.route.RouteAlternativesOptions.avoidManeuverSeconds] has no
+     * effect on reroute requests: set to 0, reroute requests still carry `avoid_maneuver_radius`
+     * from [com.mapbox.navigation.base.options.RerouteOptions.avoidManeuverSeconds].
+     */
+    @Test
+    fun reroute_request_ignores_deprecated_alternatives_avoid_maneuver_value() = sdkTest {
+        val rerouteRequestUrl = rerouteRequestUrlWhileMoving(
+            avoidManeuverSeconds = null,
+            deprecatedAlternativesAvoidManeuverSeconds = 0,
+        )
+
+        val radius = rerouteRequestUrl.queryParameter("avoid_maneuver_radius")?.toDoubleOrNull()
+        assertTrue(
+            "unexpected avoid_maneuver_radius in reroute request: $rerouteRequestUrl",
+            radius != null && radius > 0.0,
+        )
+    }
+
+    private suspend fun rerouteRequestUrlWhileMoving(
+        avoidManeuverSeconds: Int?,
+        deprecatedAlternativesAvoidManeuverSeconds: Int? = null,
+    ): HttpUrl {
+        var rerouteRequestUrl: HttpUrl? = null
+        withRerouteNavigation(
+            avoidManeuverSeconds = avoidManeuverSeconds,
+            deprecatedAlternativesAvoidManeuverSeconds = deprecatedAlternativesAvoidManeuverSeconds,
+        ) { mapboxNavigation ->
+            val coordinates = listOf(
+                Point.fromLngLat(139.828785, 36.503349),
+                Point.fromLngLat(139.051904, 35.982396),
+            )
+            // The navigator applies the radius only above a minimum speed (5 m/s).
+            val offRouteLocation = mockLocationUpdatesRule.generateLocationUpdate {
+                latitude = coordinates[0].latitude() + 0.002
+                longitude = coordinates[0].longitude()
+                speed = 20f
+            }
+            val handler = MockDirectionsRequestHandler(
+                DirectionsCriteria.PROFILE_DRIVING_TRAFFIC,
+                readRawFileText(context, R.raw.route_response_enhanced_model),
+                coordinates,
+                relaxedExpectedCoordinates = true,
+            )
+            mockWebServerRule.requestHandlers.add(handler)
+
+            mapboxNavigation.startTripSession()
+            stayOnPosition(coordinates[0].latitude(), coordinates[0].longitude(), 0f) {
+                mapboxNavigation.flowLocationMatcherResult().filter {
+                    abs(it.enhancedLocation.latitude - coordinates[0].latitude()) < 0.001 &&
+                        abs(it.enhancedLocation.longitude - coordinates[0].longitude()) < 0.001
+                }.first()
+                val routes = mapboxNavigation.requestRoutes(
+                    RouteOptions.builder()
+                        .applyDefaultNavigationOptions()
+                        .applyLanguageAndVoiceUnitOptions(context)
+                        .baseUrl(mockWebServerRule.baseUrl)
+                        .coordinatesList(coordinates)
+                        .build(),
+                ).getSuccessfulResultOrThrowException().routes
+
+                mapboxNavigation.setNavigationRoutesAndWaitForUpdate(routes)
+            }
+            mockLocationReplayerRule.loopUpdate(offRouteLocation, times = 120)
+            mapboxNavigation.routesUpdates()
+                .filter { it.reason == RoutesExtra.ROUTES_UPDATE_REASON_REROUTE }
+                .first()
+            mockLocationReplayerRule.stopAndClearEvents()
+
+            // The same handler also serves continuous alternatives requests, so pick the
+            // request the navigator marked as a reroute.
+            rerouteRequestUrl = handler.handledRequests
+                .mapNotNull { it.requestUrl }
+                .lastOrNull { it.queryParameter("context") == "reroute" }
+        }
+        return checkNotNull(rerouteRequestUrl) { "no reroute request was sent" }
+    }
+
+    /**
      * Verifies that calling [MapboxNavigation.replanRoute] while a reroute is already in progress
      * interrupts the first reroute and starts a new one with updated options from the
      * [RerouteOptionsAdapter]. The expected V1 state sequence is:
@@ -2293,6 +2402,8 @@ class CoreRerouteTest : BaseCoreNoCleanUpTest() {
         tileStore: TileStore? = null,
         tilesVersion: String? = null,
         routeRefreshOptions: RouteRefreshOptions? = null,
+        avoidManeuverSeconds: Int? = null,
+        deprecatedAlternativesAvoidManeuverSeconds: Int? = null,
         block: suspend (MapboxNavigation) -> Unit,
     ) {
         val effectiveRouteRefreshOptions = routeRefreshOptions ?: customRefreshInterval?.let {
@@ -2308,6 +2419,8 @@ class CoreRerouteTest : BaseCoreNoCleanUpTest() {
             historyRecorderRule = mapboxHistoryTestRule,
             customConfig = customConfig ?: getTestRerouteCustomConfig(),
             routeRefreshOptions = effectiveRouteRefreshOptions,
+            avoidManeuverSeconds = avoidManeuverSeconds,
+            deprecatedAlternativesAvoidManeuverSeconds = deprecatedAlternativesAvoidManeuverSeconds,
         ) { mapboxNavigation ->
             block(mapboxNavigation)
         }

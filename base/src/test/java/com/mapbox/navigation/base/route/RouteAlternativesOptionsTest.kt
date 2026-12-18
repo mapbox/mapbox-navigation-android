@@ -4,6 +4,7 @@ import com.mapbox.navigation.testing.BuilderTest
 import org.junit.Test
 import java.util.concurrent.TimeUnit
 
+@Suppress("DEPRECATION")
 class RouteAlternativesOptionsTest :
     BuilderTest<RouteAlternativesOptions, RouteAlternativesOptions.Builder>() {
 

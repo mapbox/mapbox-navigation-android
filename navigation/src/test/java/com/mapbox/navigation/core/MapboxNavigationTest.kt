@@ -5,6 +5,7 @@ import com.mapbox.annotation.MapboxExperimental
 import com.mapbox.annotation.module.MapboxModuleType
 import com.mapbox.api.directions.v5.models.RouteOptions
 import com.mapbox.bindgen.ExpectedFactory
+import com.mapbox.common.LoggingLevel
 import com.mapbox.common.MapboxOptions
 import com.mapbox.common.TileDataDomain
 import com.mapbox.common.module.provider.MapboxModuleProvider
@@ -13,10 +14,12 @@ import com.mapbox.navigation.base.ExperimentalPreviewMapboxNavigationAPI
 import com.mapbox.navigation.base.options.DomainTilesOptions
 import com.mapbox.navigation.base.options.IncidentsOptions
 import com.mapbox.navigation.base.options.NavigationTileDataDomain
+import com.mapbox.navigation.base.options.RerouteOptions
 import com.mapbox.navigation.base.options.RoadObjectMatcherOptions
 import com.mapbox.navigation.base.options.RoutingTilesOptions
 import com.mapbox.navigation.base.route.NavigationRoute
 import com.mapbox.navigation.base.route.NavigationRouterCallback
+import com.mapbox.navigation.base.route.RouteAlternativesOptions
 import com.mapbox.navigation.base.route.RouterOrigin
 import com.mapbox.navigation.base.trip.notification.TripNotification
 import com.mapbox.navigation.core.arrival.ArrivalController
@@ -45,6 +48,7 @@ import com.mapbox.navigation.core.reroute.InternalRerouteController.RouteReplanR
 import com.mapbox.navigation.core.reroute.RerouteController
 import com.mapbox.navigation.core.reroute.RerouteResult
 import com.mapbox.navigation.core.reroute.RerouteState
+import com.mapbox.navigation.core.routealternatives.RouteAlternativesControllerProvider
 import com.mapbox.navigation.core.routerefresh.RouteRefreshObserver
 import com.mapbox.navigation.core.routerefresh.RouteRefresherResult
 import com.mapbox.navigation.core.routerefresh.RouteRefresherStatus
@@ -66,6 +70,8 @@ import com.mapbox.navigation.navigator.internal.NavigatorLoader
 import com.mapbox.navigation.navigator.internal.TilesVersionChangedObserver
 import com.mapbox.navigation.testing.factories.createNavigationRoute
 import com.mapbox.navigation.trip.notification.internal.MapboxTripNotification
+import com.mapbox.navigation.utils.internal.LoggerFrontend
+import com.mapbox.navigation.utils.internal.LoggerProvider
 import com.mapbox.navigator.ChangeLegCallback
 import com.mapbox.navigator.NavigatorConfig
 import com.mapbox.navigator.RoadGraphVersionInfo
@@ -149,6 +155,57 @@ internal class MapboxNavigationTest : MapboxNavigationBaseTest() {
             navigationTelemetry.postTripNotificationInitialized(isDefault = true)
         }
     }
+
+    @Test
+    fun `reroute avoid-maneuver value is set on the navigator and alternatives on init`() {
+        every { navigationOptions.rerouteOptions } returns
+            RerouteOptions.Builder().avoidManeuverSeconds(12).build()
+        every { navigationOptions.routeAlternativesOptions } returns
+            RouteAlternativesOptions.Builder().build()
+        val logger = installMockLogger()
+
+        createMapboxNavigation()
+
+        verifyOrder {
+            navigator.setAvoidManeuverSeconds(12f)
+            RouteAlternativesControllerProvider.create(any(), 12, any(), any(), any(), any())
+        }
+        verify(exactly = 0) {
+            logger.logW(match { it.contains(AVOID_MANEUVER_DEPRECATION_WARNING) }, any())
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `deprecated alternatives avoid-maneuver value is ignored with a warning`() {
+        every { navigationOptions.rerouteOptions } returns
+            RerouteOptions.Builder().avoidManeuverSeconds(12).build()
+        every { navigationOptions.routeAlternativesOptions } returns
+            RouteAlternativesOptions.Builder().avoidManeuverSeconds(3).build()
+        val logger = installMockLogger()
+
+        createMapboxNavigation()
+
+        verify(exactly = 1) { navigator.setAvoidManeuverSeconds(12f) }
+        verify(exactly = 1) {
+            RouteAlternativesControllerProvider.create(any(), 12, any(), any(), any(), any())
+        }
+        verify(exactly = 1) {
+            logger.logW(
+                match { it.contains(AVOID_MANEUVER_DEPRECATION_WARNING) },
+                "MapboxNavigation",
+            )
+        }
+    }
+
+    /**
+     * Replaces the logger for this test only: [loggerRule] restores the previous one afterwards.
+     */
+    private fun installMockLogger(): LoggerFrontend =
+        mockk<LoggerFrontend>(relaxed = true).also {
+            every { it.getLogLevel() } returns LoggingLevel.DEBUG
+            LoggerProvider.setLoggerFrontend(it)
+        }
 
     @Test
     fun doNotSetAccessToken() {
@@ -2753,3 +2810,6 @@ internal class MapboxNavigationTest : MapboxNavigationBaseTest() {
 }
 
 private const val SLOW_SET_ROUTES_DELAY_MS = 500L
+
+private const val AVOID_MANEUVER_DEPRECATION_WARNING =
+    "is deprecated and has no effect"

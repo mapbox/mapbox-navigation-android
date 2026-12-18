@@ -17,6 +17,7 @@ import com.mapbox.navigation.base.options.RerouteDisabled
 import com.mapbox.navigation.base.options.RerouteOptions
 import com.mapbox.navigation.base.options.RerouteStrategyForMapMatchedRoutes
 import com.mapbox.navigation.base.options.RoutingTilesOptions
+import com.mapbox.navigation.base.route.RouteAlternativesOptions
 import com.mapbox.navigation.base.route.RouteRefreshOptions
 import com.mapbox.navigation.core.MapboxNavigation
 import com.mapbox.navigation.core.MapboxNavigationProvider
@@ -39,6 +40,8 @@ suspend inline fun BaseCoreNoCleanUpTest.withMapboxNavigation(
     rerouteStrategyForMapMatchedRoutes: RerouteStrategyForMapMatchedRoutes = RerouteDisabled,
     locationOptions: LocationOptions? = mockLocationUpdatesRule.locationOptions,
     navigatorPredictionMillis: Long? = null,
+    avoidManeuverSeconds: Int? = null,
+    deprecatedAlternativesAvoidManeuverSeconds: Int? = null,
     block: (navigation: MapboxNavigation) -> Unit,
 ) {
     if (!useRealTiles && tileStore == null && tilesVersion == null) {
@@ -86,8 +89,15 @@ suspend inline fun BaseCoreNoCleanUpTest.withMapboxNavigation(
             rerouteOptions(
                 RerouteOptions.Builder()
                     .rerouteStrategyForMapMatchedRoutes(rerouteStrategyForMapMatchedRoutes)
+                    .apply { avoidManeuverSeconds?.let { avoidManeuverSeconds(it) } }
                     .build()
             )
+            deprecatedAlternativesAvoidManeuverSeconds?.let { seconds ->
+                @Suppress("DEPRECATION")
+                routeAlternativesOptions(
+                    RouteAlternativesOptions.Builder().avoidManeuverSeconds(seconds).build()
+                )
+            }
             if (routeRefreshOptions != null) {
                 routeRefreshOptions(routeRefreshOptions)
             }

@@ -11,6 +11,7 @@ internal object RouteAlternativesControllerProvider {
 
     fun create(
         options: RouteAlternativesOptions,
+        avoidManeuverSeconds: Int,
         navigator: MapboxNativeNavigator,
         tripSession: TripSession,
         threadController: ThreadController,
@@ -18,6 +19,7 @@ internal object RouteAlternativesControllerProvider {
     ) = PerformanceTracker.trackPerformanceSync("RouteAlternativesControllerProvider#create") {
         RouteAlternativesController(
             options,
+            avoidManeuverSeconds,
             navigator,
             tripSession,
             threadController,

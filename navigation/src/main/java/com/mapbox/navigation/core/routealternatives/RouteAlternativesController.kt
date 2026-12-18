@@ -26,6 +26,7 @@ internal typealias UpdateRoutesSuggestionObserver = (UpdateRouteSuggestion) -> U
 
 internal class RouteAlternativesController(
     private val options: RouteAlternativesOptions,
+    private val avoidManeuverSeconds: Int,
     navigator: MapboxNativeNavigator,
     private val tripSession: TripSession,
     private val threadController: ThreadController,
@@ -44,7 +45,7 @@ internal class RouteAlternativesController(
         setRouteAlternativesOptions(
             com.mapbox.navigator.RouteAlternativesOptions(
                 TimeUnit.MILLISECONDS.toSeconds(options.intervalMillis).toShort(),
-                options.avoidManeuverSeconds.toFloat(),
+                avoidManeuverSeconds.toFloat(),
             ),
         )
     }

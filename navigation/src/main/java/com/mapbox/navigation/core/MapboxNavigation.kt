@@ -34,6 +34,7 @@ import com.mapbox.navigation.base.internal.clearCache
 import com.mapbox.navigation.base.internal.extensions.internalAlternativeRouteIndices
 import com.mapbox.navigation.base.internal.nativeRerouteStrategyForMatchRoute
 import com.mapbox.navigation.base.internal.performance.PerformanceTracker
+import com.mapbox.navigation.base.internal.route.DEFAULT_AVOID_MANEUVER_SECONDS_FOR_ROUTE_ALTERNATIVES
 import com.mapbox.navigation.base.internal.route.Waypoint
 import com.mapbox.navigation.base.internal.route.parsing.setupParsing
 import com.mapbox.navigation.base.internal.tilestore.NavigationTileStoreOwner
@@ -572,6 +573,25 @@ class MapboxNavigation @VisibleForTesting internal constructor(
             ),
         )
 
+        // The native navigator reads this one setting for reroute, continuous alternatives
+        // and back-online requests. Set it before any route is set, so the first request
+        // already uses it.
+        val avoidManeuverSeconds = navigationOptions.rerouteOptions.avoidManeuverSeconds
+
+        @Suppress("DEPRECATION")
+        val deprecatedAvoidManeuverSeconds =
+            navigationOptions.routeAlternativesOptions.avoidManeuverSeconds
+        if (
+            deprecatedAvoidManeuverSeconds != DEFAULT_AVOID_MANEUVER_SECONDS_FOR_ROUTE_ALTERNATIVES
+        ) {
+            logW(LOG_CATEGORY) {
+                "RouteAlternativesOptions.avoidManeuverSeconds " +
+                    "($deprecatedAvoidManeuverSeconds) is deprecated and has no effect. " +
+                    "Set RerouteOptions.avoidManeuverSeconds instead."
+            }
+        }
+        navigator.setAvoidManeuverSeconds(avoidManeuverSeconds.toFloat())
+
         // TODO: move router out of directions session to avoid cycle dependency.
         var routeLookup: (String) -> NavigationRoute? = { null }
         val parsing = setupParsing(
@@ -697,6 +717,7 @@ class MapboxNavigation @VisibleForTesting internal constructor(
 
         routeAlternativesController = RouteAlternativesControllerProvider.create(
             navigationOptions.routeAlternativesOptions,
+            avoidManeuverSeconds,
             navigator,
             tripSession,
             threadController,

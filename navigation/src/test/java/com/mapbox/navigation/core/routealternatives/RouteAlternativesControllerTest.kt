@@ -81,11 +81,13 @@ class RouteAlternativesControllerTest {
 
     private fun createRouteAlternativesController(
         options: RouteAlternativesOptions = RouteAlternativesOptions.Builder().build(),
+        avoidManeuverSeconds: Int = 8,
         navigationRoutesParser: RouteInterfacesParser = createTestRouteInterfaceParser(
             coroutineRule.testDispatcher,
         ),
     ) = RouteAlternativesController(
         options,
+        avoidManeuverSeconds,
         navigator,
         tripSession,
         ThreadController(),
@@ -130,17 +132,13 @@ class RouteAlternativesControllerTest {
     }
 
     @Test
-    fun `should set minTimeBeforeManeuverSeconds from options`() {
+    fun `should set minTimeBeforeManeuverSeconds from the reroute avoid-maneuver value`() {
         // Capture the route options set
         val nativeOptions = slot<com.mapbox.navigator.RouteAlternativesOptions>()
         every { controllerInterface.setRouteAlternativesOptions(capture(nativeOptions)) } just runs
 
         // Construct a native route alternatives interface
-        createRouteAlternativesController(
-            options = RouteAlternativesOptions.Builder()
-                .avoidManeuverSeconds(15)
-                .build(),
-        )
+        createRouteAlternativesController(avoidManeuverSeconds = 15)
 
         // Verify the conversion was accurate
         assertEquals(

@@ -17,6 +17,7 @@ import com.mapbox.navigator.ChargingState
 import com.mapbox.navigator.ConfigHandle
 import com.mapbox.navigator.EventsMetadataInterface
 import com.mapbox.navigator.InputsServiceHandle
+import com.mapbox.navigator.MutableNavigatorSettings
 import com.mapbox.navigator.NavigatorHandle
 import com.mapbox.navigator.NavigatorInterface
 import com.mapbox.navigator.NavigatorObserver
@@ -210,6 +211,28 @@ class MapboxNativeNavigatorImplTest {
 
         verify(exactly = 1) { mockNavigator.shutdown() }
         verify(exactly = 1) { loggingFrontend.logW(any(), LOG_CATEGORY) }
+    }
+
+    @Test
+    fun `setAvoidManeuverSeconds forwards the value to the navigator mutable settings`() {
+        val mutableSettings = mockk<MutableNavigatorSettings>(relaxed = true)
+        every { mockNavigator.config().mutableSettings() } returns mutableSettings
+
+        navigatorImpl.setAvoidManeuverSeconds(12f)
+
+        verify(exactly = 1) { mutableSettings.setAvoidManeuverSeconds(12f) }
+    }
+
+    @Test
+    fun `when navigator is shut down, setAvoidManeuverSeconds logs warning and skips native call`() {
+        val mutableSettings = mockk<MutableNavigatorSettings>(relaxed = true)
+        every { mockNavigator.config().mutableSettings() } returns mutableSettings
+        navigatorImpl.shutdown()
+
+        navigatorImpl.setAvoidManeuverSeconds(12f)
+
+        verify(exactly = 1) { loggingFrontend.logW(any(), LOG_CATEGORY) }
+        verify(exactly = 0) { mutableSettings.setAvoidManeuverSeconds(any()) }
     }
 
     @Test

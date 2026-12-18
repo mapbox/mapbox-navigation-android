@@ -258,6 +258,12 @@ interface MapboxNativeNavigator : MapboxNativeRerouteInterface {
     fun setVehicleType(type: VehicleType)
 
     /**
+     * Sets the navigator-wide avoid-maneuver time used by reroute, continuous alternatives and
+     * back-online requests. Unit is seconds; 0 disables the avoid-maneuver radius.
+     */
+    fun setAvoidManeuverSeconds(seconds: Float)
+
+    /**
      * Sets a callback for ADASIS messages
      */
     fun setAdasisMessageCallback(callback: ADASISv2MessageCallback, adasisConfig: AdasisConfig)
