@@ -1,0 +1,1 @@
+- Android Auto: lane guidance visibility can be controlled with `CarNavigationInfoProvider.setLaneGuidanceVisible`.

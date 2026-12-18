@@ -23,6 +23,7 @@ internal data class CarNavigationInfoDisplayKey(
     val secondary: SecondaryManeuver?,
     val sub: SubManeuver?,
     val lane: Lane?,
+    val shouldShowLaneGuidance: Boolean,
     val shields: List<RouteShield>,
     // Compared by identity: every banner produces a new junction value.
     val junctionValue: JunctionValue?,
@@ -44,6 +45,7 @@ internal data class CarNavigationInfoDisplayKey(
             maneuver: Maneuver?,
             shields: List<RouteShield>,
             junctionValue: JunctionValue?,
+            shouldShowLaneGuidance: Boolean,
             routeProgress: RouteProgress,
             navigationInfo: NavigationTemplate.NavigationInfo?,
             travelEstimate: TravelEstimate?,
@@ -54,6 +56,7 @@ internal data class CarNavigationInfoDisplayKey(
                 secondary = maneuver?.secondary,
                 sub = maneuver?.sub,
                 lane = maneuver?.laneGuidance,
+                shouldShowLaneGuidance = shouldShowLaneGuidance,
                 shields = shields,
                 junctionValue = junctionValue,
                 legIndex = legProgress?.legIndex,

@@ -60,6 +60,7 @@ class CarNavigationInfoMapper(
         routeShields: List<RouteShield>,
         routeProgress: RouteProgress,
         junctionValue: JunctionValue? = null,
+        shouldShowLaneGuidance: Boolean = true,
     ): NavigationTemplate.NavigationInfo? {
         val currentStepProgress = routeProgress.currentLegProgress?.currentStepProgress
         val distanceRemaining = currentStepProgress?.distanceRemaining ?: return null
@@ -79,7 +80,11 @@ class CarNavigationInfoMapper(
             rendered.primaryIcon?.let { carManeuver.setIcon(it) }
             val step = Step.Builder(rendered.instruction)
                 .setManeuver(carManeuver.build())
-                .useMapboxLaneGuidance(carLanesImageGenerator, maneuver.laneGuidance)
+                .apply {
+                    if (shouldShowLaneGuidance) {
+                        useMapboxLaneGuidance(carLanesImageGenerator, maneuver.laneGuidance)
+                    }
+                }
                 .build()
 
             val stepDistance = distanceFormatter.carDistance(distanceRemaining.toDouble())

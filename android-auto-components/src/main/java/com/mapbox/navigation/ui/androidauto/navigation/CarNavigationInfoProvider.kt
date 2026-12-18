@@ -65,6 +65,7 @@ internal constructor(
     private var latestManeuvers: Expected<ManeuverError, List<Maneuver>>? = null
     private var currentJunctionValue: JunctionValue? = null
     private var publishedDisplayKey: CarNavigationInfoDisplayKey? = null
+    private var shouldShowLaneGuidance = true
 
     @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
     internal var carContext: CarContext? = null
@@ -100,6 +101,18 @@ internal constructor(
             }
         }
         return builder
+    }
+
+    /**
+     * Shows or hides lane guidance in [carNavigationInfo] until it is set again.
+     * Lanes are shown by default. Call it on the main thread.
+     */
+    fun setLaneGuidanceVisible(visible: Boolean) {
+        if (shouldShowLaneGuidance == visible) return
+        shouldShowLaneGuidance = visible
+        val maneuvers = latestManeuvers ?: return
+        val routeProgress = latestRouteProgress ?: return
+        updateNavigationInfo(maneuvers, routeProgress)
     }
 
     /**
@@ -208,12 +221,13 @@ internal constructor(
     ) {
         val junctionValue = currentJunctionValue
         val navigationInfo = navigationInfoMapper
-            ?.mapNavigationInfo(maneuvers, currentShields, routeProgress, junctionValue)
+            ?.mapNavigationInfo(maneuvers, currentShields, routeProgress, junctionValue, shouldShowLaneGuidance)
         val travelEstimate = navigationEtaMapper?.getDestinationTravelEstimate(routeProgress)
         val displayKey = CarNavigationInfoDisplayKey.create(
             maneuver = maneuvers.value?.firstOrNull(),
             shields = currentShields,
             junctionValue = junctionValue,
+            shouldShowLaneGuidance = shouldShowLaneGuidance,
             routeProgress = routeProgress,
             navigationInfo = navigationInfo,
             travelEstimate = travelEstimate,

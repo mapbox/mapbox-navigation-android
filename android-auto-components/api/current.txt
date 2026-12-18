@@ -398,6 +398,7 @@ package com.mapbox.navigation.ui.androidauto.navigation {
 
   public final class CarNavigationInfoMapper {
     ctor public CarNavigationInfoMapper(android.content.Context context, com.mapbox.navigation.ui.androidauto.navigation.maneuver.CarManeuverInstructionRenderer carManeuverInstructionRenderer, com.mapbox.navigation.ui.androidauto.navigation.maneuver.CarManeuverIconRenderer carManeuverIconRenderer, com.mapbox.navigation.ui.androidauto.navigation.lanes.CarLanesImageRenderer carLanesImageGenerator, com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter distanceFormatter);
+    method public androidx.car.app.navigation.model.NavigationTemplate.NavigationInfo? mapNavigationInfo(com.mapbox.bindgen.Expected<com.mapbox.navigation.tripdata.maneuver.model.ManeuverError,java.util.List<com.mapbox.navigation.tripdata.maneuver.model.Maneuver>> expectedManeuvers, java.util.List<? extends com.mapbox.navigation.tripdata.shield.model.RouteShield> routeShields, com.mapbox.navigation.base.trip.model.RouteProgress routeProgress, com.mapbox.navigation.ui.maps.guidance.junction.model.JunctionValue? junctionValue = null, boolean shouldShowLaneGuidance = true);
     method public androidx.car.app.navigation.model.NavigationTemplate.NavigationInfo? mapNavigationInfo(com.mapbox.bindgen.Expected<com.mapbox.navigation.tripdata.maneuver.model.ManeuverError,java.util.List<com.mapbox.navigation.tripdata.maneuver.model.Maneuver>> expectedManeuvers, java.util.List<? extends com.mapbox.navigation.tripdata.shield.model.RouteShield> routeShields, com.mapbox.navigation.base.trip.model.RouteProgress routeProgress, com.mapbox.navigation.ui.maps.guidance.junction.model.JunctionValue? junctionValue = null);
     method public androidx.car.app.navigation.model.NavigationTemplate.NavigationInfo? mapNavigationInfo(com.mapbox.bindgen.Expected<com.mapbox.navigation.tripdata.maneuver.model.ManeuverError,java.util.List<com.mapbox.navigation.tripdata.maneuver.model.Maneuver>> expectedManeuvers, java.util.List<? extends com.mapbox.navigation.tripdata.shield.model.RouteShield> routeShields, com.mapbox.navigation.base.trip.model.RouteProgress routeProgress);
   }
@@ -406,6 +407,7 @@ package com.mapbox.navigation.ui.androidauto.navigation {
     ctor public CarNavigationInfoProvider(com.mapbox.navigation.ui.androidauto.navigation.CarDistanceFormatter distanceFormatter);
     method public kotlinx.coroutines.flow.StateFlow<com.mapbox.navigation.ui.androidauto.navigation.CarNavigationInfo> getCarNavigationInfo();
     method public com.mapbox.navigation.ui.androidauto.navigation.CarNavigationInfoProvider invalidateOnChange(androidx.car.app.Screen screen);
+    method public void setLaneGuidanceVisible(boolean visible);
     method public androidx.car.app.navigation.model.NavigationTemplate.Builder setNavigationInfo(androidx.car.app.navigation.model.NavigationTemplate.Builder builder);
     property public final kotlinx.coroutines.flow.StateFlow<com.mapbox.navigation.ui.androidauto.navigation.CarNavigationInfo> carNavigationInfo;
   }

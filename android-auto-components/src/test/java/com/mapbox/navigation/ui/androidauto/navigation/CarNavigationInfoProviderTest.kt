@@ -372,6 +372,47 @@ class CarNavigationInfoProviderTest {
         assertNotSame(published, sut.carNavigationInfo.value)
     }
 
+    @Test
+    fun `hiding lane guidance publishes new navigation info without waiting for route progress`() {
+        val progressObserver = attachForDisplayChecks()
+
+        displayTick(progressObserver, stepMeters = 100.0, remainingSeconds = 600, arrivalMs = 0)
+        val published = sut.carNavigationInfo.value
+        sut.setLaneGuidanceVisible(false)
+
+        assertNotSame(published, sut.carNavigationInfo.value)
+    }
+
+    @Test
+    fun `hiding lane guidance maps the step without lanes`() {
+        val progressObserver = attachForDisplayChecks()
+
+        displayTick(progressObserver, stepMeters = 100.0, remainingSeconds = 600, arrivalMs = 0)
+        sut.setLaneGuidanceVisible(false)
+
+        verify { carNavigationInfoMapper.mapNavigationInfo(any(), any(), any(), any(), false) }
+    }
+
+    @Test
+    fun `showing lane guidance when it is already shown does not publish new navigation info`() {
+        val progressObserver = attachForDisplayChecks()
+
+        displayTick(progressObserver, stepMeters = 100.0, remainingSeconds = 600, arrivalMs = 0)
+        val published = sut.carNavigationInfo.value
+        sut.setLaneGuidanceVisible(true)
+
+        assertSame(published, sut.carNavigationInfo.value)
+    }
+
+    @Test
+    fun `hiding lane guidance before route progress does not publish navigation info`() {
+        attachForDisplayChecks()
+
+        sut.setLaneGuidanceVisible(false)
+
+        assertNull(sut.carNavigationInfo.value.navigationInfo)
+    }
+
     private fun attachForDisplayChecks(): RouteProgressObserver {
         val progressObserver = slot<RouteProgressObserver>()
         val mapboxNavigation: MapboxNavigation = mockk(relaxed = true) {

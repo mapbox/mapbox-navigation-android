@@ -160,6 +160,35 @@ class CarNavigationInfoMapperTest {
     }
 
     @Test
+    fun `mapNavigationInfo - should return RoutingInfo without lanes when lanes are hidden`() {
+        val renderedLanesImage = CarLanesImage(
+            listOf(
+                Lane.Builder()
+                    .addDirection(LaneDirection.create(LaneDirection.SHAPE_NORMAL_RIGHT, true))
+                    .build(),
+            ),
+            CarIcon.Builder(IconCompat.createWithBitmap(sampleBitmap())).build(),
+        )
+        given(
+            renderedPrimaryInstruction = "rendered primary maneuver instruction",
+            renderedSecondaryInstruction = "rendered secondary maneuver instruction",
+            renderedLanesImage = renderedLanesImage,
+        )
+
+        val result = sut.mapNavigationInfo(
+            expectedManeuvers = ExpectedFactory.createValue(listOf(TEST_MANEUVER)),
+            routeShields = emptyList(),
+            routeProgress = TEST_ROUTE_PROGRESS,
+            junctionValue = null,
+            shouldShowLaneGuidance = false,
+        ) as RoutingInfo
+
+        val step = result.currentStep!!
+        assertEquals(emptyList<Lane>(), step.lanes)
+        assertNull(step.lanesImage)
+    }
+
+    @Test
     @Suppress("MaxLineLength")
     fun `mapNavigationInfo - should return RoutingInfo with an optional junction image`() {
         val junctionBitmap = sampleBitmap()
