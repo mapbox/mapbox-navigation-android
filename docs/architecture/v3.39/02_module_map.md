@@ -28,10 +28,10 @@ Application, demo, test-harness, instrumentation, and benchmark modules are out 
 
 No module was added, removed or renamed since `3.38.0-rc.1`. Neither `settings.gradle` file changed.
 
-`coordination` added two Kotlin file-facade classes to its public API. No other library changed its public API. See the release context summary for detail.
+Three libraries changed their public API: `base` (deprecations in `RouteAlternativesOptions`), `android-auto-components` (lane guidance visibility) and `coordination` (two Kotlin file-facade classes). Every library's `build.gradle` moved from `dependenciesList.<key>` to `libs.<key>` references, which changes no module dependency. See the release context summary for detail.
 
 ---
 
 ## Key Design Rule
 
-> **Module independence.** UI and Optional libraries depend on Core; Core never depends on UI or Optional. Optional libraries are independent of each other except where `03_optional_libraries.md` names a dependency (for example, `ev-ui` depends on `ev`, `ui-mapgpt` depends on `core-mapgpt`, `adasis` depends on `weather`).
+> **Module independence.** UI and Optional libraries depend on Core; Core never depends on Optional. The Core libraries `tripdata` and `voice` build on the shared `ui-base` library, and `libnavigation-android` aggregates `ui-maps`. Optional libraries are independent of each other except where `03_optional_libraries.md` names a dependency (for example, `ev-ui` depends on `ev`, `ui-mapgpt` depends on `core-mapgpt`, `adasis` depends on `weather`).

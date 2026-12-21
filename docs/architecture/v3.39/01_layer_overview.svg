@@ -88,8 +88,8 @@
   <text x="522" y="661" class="legend-text">Bound Mapbox SDKs</text>
 
   <text x="150" y="700" style="fill: #495057; font-size: 12px; font-weight: 600;">Key Dependencies:</text>
-  <text x="150" y="720" class="legend-text">- Dependencies flow downward only: a lower layer never imports a higher layer</text>
-  <text x="150" y="738" class="legend-text">- Optional libraries depend on Core; Core never depends on UI or Optional</text>
+  <text x="150" y="720" class="legend-text">- Dependencies flow downward, with the shared ui-base exception named below</text>
+  <text x="150" y="738" class="legend-text">- Optional libraries depend on Core; Core never depends on Optional; tripdata, voice use ui-base</text>
   <text x="150" y="756" class="legend-text">- Native SDKs are declared only by the modules in the Native bindings layer (see 04_native_bridge)</text>
   <text x="150" y="774" class="legend-text">- Every other library reaches native code through those modules</text>
 </svg>

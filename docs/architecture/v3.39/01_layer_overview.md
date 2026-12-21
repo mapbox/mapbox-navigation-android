@@ -38,4 +38,4 @@ At Navigation SDK `3.39`: Maps SDK `11.39.0`, Navigation Native `324.39.0`, Core
 
 ## Key Design Rule
 
-> **Dependencies flow downward only.** A lower layer never imports or calls into a higher layer. Optional libraries depend on Core; Core never depends on UI or Optional. Native SDKs are bound by the named set of modules in `04_native_bridge.md`; every other library reaches native code through them.
+> **Dependencies flow downward only.** Layers depend downward, with one exception: the shared UI base. Optional libraries depend on Core; Core never depends on Optional. Three Core libraries use the UI layer: `tripdata` and `voice` declare `ui-base`, and `libnavigation-android` aggregates `ui-maps`. Native SDKs are bound by the named set of modules in `04_native_bridge.md`; every other library reaches native code through them.

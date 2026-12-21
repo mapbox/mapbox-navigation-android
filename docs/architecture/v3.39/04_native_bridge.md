@@ -27,7 +27,7 @@ Navigation Native and Nav SDK C++ both depend on Core Common (`24.39.0`) for net
 
 `ui-maps` references Navigation Native in its test configuration only, and `navigation` reads the Navigation Native version string into its `BuildConfig` without declaring the artifact. Neither counts as a binding here.
 
-`ev-offline` (Optional library) declares the Navigation Native on-device planner artifact (`dependenciesList.mapboxEvPlanner`), not `dependenciesList.mapboxNavigator`, so it is not in the binder set. `navigator` declares `dependenciesList.mapboxNavigator`. No native-binding declaration was added, removed or changed since `3.38.0-rc.1`.
+`ev-offline` (Optional library) declares the Navigation Native on-device planner artifact (`libs.mapboxEvPlanner`), not `libs.mapboxNavigator`, so it is not in the binder set. `navigator` declares `libs.mapboxNavigator`. No native-binding declaration was added, removed or changed since `3.38.0-rc.1`.
 
 ---
 
