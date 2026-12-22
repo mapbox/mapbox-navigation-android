@@ -97,10 +97,6 @@ dependency-updates:
 	$(call run-gradle-tasks,$(CORE_MODULES),dependencyUpdates)
 	$(call run-gradle-tasks,$(UI_MODULES),dependencyUpdates)
 
-.PHONY: find-all-common-sdk-versions
-find-all-common-sdk-versions:
-	./gradlew findAllCommonSdkVersions
-
 .PHONY: dex-count
 dex-count:
 	./gradlew countDebugDexMethods
