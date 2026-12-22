@@ -36,6 +36,8 @@ This release depends on, and has been tested with, the following Mapbox dependen
 - ⚠️ Breaking change: `CarDistanceFormatter` is now an interface instead of a singleton object. In Kotlin, `CarDistanceFormatter.formatDistance` and `CarDistanceFormatter.carDistance` remain as deprecated companion functions; Java callers of the former static methods must switch to `MapboxCarContext.distanceFormatter`.
 - ⚠️ Breaking change: `CarNavigationInfoProvider`, `CarNavigationEtaMapper`, `CarNavigationInfoMapper`, `CarManeuverMapper.from(RouteProgress, MapboxManeuverApi)` and `MapboxCarNavigationManager` now require a `CarDistanceFormatter`; pass `mapboxCarContext.distanceFormatter`.
 - Android Auto search results now show distances before a `MapboxNavigation` is attached, formatted with the defaults for the car locale until `NavigationOptions` are available.
+## Navigation SDK Core Framework 3.35.6 - 22 December, 2026
+#### Features
 
 
 #### Bug fixes and improvements
@@ -133,6 +135,11 @@ This release depends on, and has been tested with, the following Mapbox dependen
 
 
 #### Bug fixes and improvements
+- Mapbox Maps SDK `v11.35.6` ([release notes](https://github.com/mapbox/mapbox-maps-android/releases/tag/v11.35.6))
+- Mapbox Navigation Native `v324.35.6`
+- Mapbox Core Common `v24.35.6`
+- Mapbox Java `v7.10.1` ([release notes](https://github.com/mapbox/mapbox-java/releases/tag/v7.10.1))
+
 ## Navigation SDK Core Framework 3.35.5 - 09 December, 2026
 #### Features
 
