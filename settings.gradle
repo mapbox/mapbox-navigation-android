@@ -27,3 +27,6 @@ include ':app-tests-wrapper',
         ':android-auto-components',
         ':ui-components',
         ':driver-notification'
+
+// Gradle plugins shared with the root build (put on the classpath by build.gradle).
+includeBuild("build-logic")

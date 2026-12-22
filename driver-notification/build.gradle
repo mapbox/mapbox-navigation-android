@@ -6,7 +6,7 @@ plugins {
     id 'org.jetbrains.dokka'
 }
 
-apply from: "../gradle/ktlint.gradle"
+apply plugin: 'com.mapbox.navigation.ktlint'
 apply from: file("../gradle/artifact-settings.gradle")
 apply from: "../gradle/kdoc-settings.gradle"
 

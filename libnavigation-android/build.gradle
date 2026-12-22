@@ -3,7 +3,7 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'com.jaredsburrows.license'
 apply plugin: 'com.mapbox.android.sdk.versions'
-apply from: "../gradle/ktlint.gradle"
+apply plugin: 'com.mapbox.navigation.ktlint'
 apply from: file("../gradle/artifact-settings.gradle")
 
 version = project.ext.versionName

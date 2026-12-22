@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 apply plugin: 'com.mapbox.maps.token'
-apply from: "../gradle/ktlint.gradle"
+apply plugin: 'com.mapbox.navigation.ktlint'
 
 android {
     namespace 'com.mapbox.navigation.instrumentation_tests'

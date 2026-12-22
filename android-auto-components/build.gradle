@@ -3,7 +3,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.dokka'
 }
-apply from: "$rootDir/gradle/ktlint.gradle"
+apply plugin: 'com.mapbox.navigation.ktlint'
 apply from: "$rootDir/gradle/track-public-apis.gradle"
 apply from: "$rootDir/gradle/jacoco.gradle"
 apply from: "$rootDir/gradle/kover.gradle"

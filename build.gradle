@@ -37,6 +37,8 @@ buildscript {
     classpath libs.mapboxNativeDownloadPlugin
     classpath libs.dokkaPlugin
     classpath libs.firebaseCrashlyticsPlugin
+    // Shared plugins, built from the included build-logic build.
+    classpath "com.mapbox.navigation.gradle:build-logic"
   }
 }
 
@@ -90,7 +92,7 @@ subprojects {
   apply plugin: 'idea'
   apply from: "${rootDir}/gradle/dependency-updates.gradle"
   apply from: "${rootDir}/gradle/checkstyle.gradle"
-  apply from: "${rootDir}/gradle/detekt.gradle"
+  apply plugin: 'com.mapbox.navigation.detekt'
   apply from: "${rootDir}/gradle/ci-abi-filters.gradle"
   apply from: "${rootDir}/gradle/mapbox-ndk.gradle.kts"
 

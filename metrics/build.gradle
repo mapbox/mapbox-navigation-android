@@ -3,7 +3,7 @@ apply plugin: 'kotlin-android'
 apply plugin: 'org.jetbrains.dokka'
 apply plugin: 'com.jaredsburrows.license'
 apply from: file("../gradle/artifact-settings.gradle")
-apply from: "../gradle/ktlint.gradle"
+apply plugin: 'com.mapbox.navigation.ktlint'
 apply from: "../gradle/kdoc-settings.gradle"
 
 // for lint to correctly identify groupId

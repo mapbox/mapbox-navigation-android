@@ -4,7 +4,7 @@ apply plugin: 'kotlin-kapt'
 apply plugin: 'org.jetbrains.dokka'
 apply plugin: 'com.jaredsburrows.license'
 apply plugin: 'com.mapbox.android.sdk.versions'
-apply from: "$rootDir/gradle/ktlint.gradle"
+apply plugin: 'com.mapbox.navigation.ktlint'
 apply from: file("$rootDir/gradle/artifact-settings.gradle")
 apply from: "$rootDir/gradle/kdoc-settings.gradle"
 
