@@ -18,11 +18,11 @@ carVulkanMinSdkVersion = "31"
 
 # Release tooling rewrites the part after the major version of these five entries, which all share
 # the same Mapbox SDK snapshot or release suffix. Keep each one on a single line.
-mapboxMapSdk = "11.39.0-SNAPSHOT-12-22--01-24.git-6adc2f1"
-mapboxNavigator = "324.39.0-SNAPSHOT-12-22--01-24.git-6adc2f1"
-mapboxCommonNative = "24.39.0-SNAPSHOT-12-22--01-24.git-6adc2f1"
-mapboxNavSdkCpp = "0.39.0-SNAPSHOT-12-22--01-24.git-6adc2f1"
-mapboxSearch = "2.39.0-SNAPSHOT-12-22--01-24.git-6adc2f1"
+mapboxMapSdk = "11.39.0-SNAPSHOT-12-22--06-35.git-086829f"
+mapboxNavigator = "324.39.0-SNAPSHOT-12-22--06-35.git-086829f"
+mapboxCommonNative = "24.39.0-SNAPSHOT-12-22--06-35.git-086829f"
+mapboxNavSdkCpp = "0.39.0-SNAPSHOT-12-22--06-35.git-086829f"
+mapboxSearch = "2.39.0-SNAPSHOT-12-22--06-35.git-086829f"
 
 mapboxSdkServices = "7.10.1"
 mapboxSdkGson = "0.0.4"
