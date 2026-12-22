@@ -2,6 +2,7 @@ package com.mapbox.navigation.navigator.internal.utils
 
 import com.mapbox.navigation.testing.LoggingFrontendTestRule
 import com.mapbox.navigator.CurveElement
+import com.mapbox.navigator.EvExtraQueryParameters
 import com.mapbox.navigator.EvStateData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -27,6 +28,7 @@ class EvUtilsTest {
             null,
             null,
             emptyList(),
+            null,
             null,
             null,
             null,
@@ -69,6 +71,7 @@ class EvUtilsTest {
             listOf(CurveElement(10.0f, -5.0f), CurveElement(100.0f, 0.0f)),
             listOf(1.0f, 2.0f, 3.0f),
             50000,
+            null,
         )
 
         assertEquals(expected, input.toEvStateData())
@@ -253,6 +256,23 @@ class EvUtilsTest {
             val input = mapOf("ev_max_charge" to value)
 
             assertNull("value '$value'", input.toEvStateData().evMaxCharge)
+        }
+    }
+
+    @Test
+    fun maxTravelSpeedGoesToExtraQueryParameters() {
+        val input = mapOf("max_travel_speed" to "90")
+
+        assertEquals(EvExtraQueryParameters(90f), input.toEvStateData().extraQueryParameters)
+    }
+
+    @Test
+    fun extraQueryParametersStayUnsetWithoutValidMaxTravelSpeed() {
+        assertNull(mapOf("ev_initial_charge" to "10").toEvStateData().extraQueryParameters)
+        listOf("", "fast").forEach { value ->
+            val input = mapOf("max_travel_speed" to value)
+
+            assertNull("value '$value'", input.toEvStateData().extraQueryParameters)
         }
     }
 }

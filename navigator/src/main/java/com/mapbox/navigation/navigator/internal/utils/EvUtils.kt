@@ -2,6 +2,7 @@ package com.mapbox.navigation.navigator.internal.utils
 
 import com.mapbox.navigation.utils.internal.logE
 import com.mapbox.navigator.CurveElement
+import com.mapbox.navigator.EvExtraQueryParameters
 import com.mapbox.navigator.EvStateData
 
 private const val EV_KEY_INITIAL_CHARGE = "ev_initial_charge"
@@ -19,6 +20,7 @@ private const val EV_KEY_BATTERY_CHARGING_POWER_AT_TEMPERATURE =
 private const val EV_KEY_BATTERY_CHARGING_POWER_OPTIMAL_TEMPERATURE =
     "ev_battery_charging_power_optimal_temperature"
 private const val EV_KEY_BATTERY_HEATING_PARAMETERS = "ev_battery_heating_parameters"
+private const val EV_KEY_MAX_TRAVEL_SPEED = "max_travel_speed"
 
 fun Map<String, String>.toEvStateData(): EvStateData {
     return EvStateData(
@@ -35,6 +37,7 @@ fun Map<String, String>.toEvStateData(): EvStateData {
         this[EV_KEY_BATTERY_CHARGING_POWER_OPTIMAL_TEMPERATURE]?.toCurveElements(),
         this[EV_KEY_BATTERY_HEATING_PARAMETERS]?.toFloatList(),
         this[EV_KEY_MAX_CHARGE]?.toIntOrNull()?.takeIf { it >= 0 },
+        this[EV_KEY_MAX_TRAVEL_SPEED]?.toFloatOrLogged()?.let { EvExtraQueryParameters(it) },
     )
 }
 

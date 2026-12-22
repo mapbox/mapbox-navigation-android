@@ -2368,6 +2368,8 @@ class MapboxNavigation @VisibleForTesting internal constructor(
      * You can pass only changed components of EV data via [data], all the previous values
      * that have not changed will be cached on the SDK side.
      * **NOTE: Only provide parameters that are compatible with an EV route refresh. If you pass any other parameters via this method, the route refresh request will fail.**
+     * `max_travel_speed` is sent with route refreshes, reroutes and alternative route requests of
+     * an EV route.
      *
      * Example:
      * ```
