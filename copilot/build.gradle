@@ -43,7 +43,7 @@ dependencies {
 
     testImplementation project(':libtesting-navigation-util')
     testImplementation project(':libtesting-utils')
-    apply from: "../gradle/unit-testing-dependencies.gradle"
+    apply plugin: 'com.mapbox.navigation.unit-testing'
 }
 
 dokkaHtmlPartial {

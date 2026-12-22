@@ -37,7 +37,7 @@ dependencies {
     implementation libs.mapboxAnnotations
     implementation libs.mapboxSdkServices
 
-    apply from: "../gradle/unit-testing-dependencies.gradle"
+    apply plugin: 'com.mapbox.navigation.unit-testing'
     testImplementation project(':libtesting-utils')
 }
 

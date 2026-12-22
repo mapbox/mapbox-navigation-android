@@ -32,10 +32,6 @@ dependencies {
 
     implementation libs.kotlinStdLib
     implementation libs.coroutinesAndroid
-
-    testImplementation project(':libtesting-navigation-util')
-    testImplementation project(':libtesting-utils')
-    apply from: "../gradle/unit-testing-dependencies.gradle"
 }
 
 dokkaHtmlPartial {

@@ -19,5 +19,9 @@ gradlePlugin {
             id = "com.mapbox.navigation.detekt"
             implementationClass = "com.mapbox.navigation.gradle.DetektPlugin"
         }
+        create("unitTesting") {
+            id = "com.mapbox.navigation.unit-testing"
+            implementationClass = "com.mapbox.navigation.gradle.UnitTestingPlugin"
+        }
     }
 }

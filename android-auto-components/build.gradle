@@ -65,7 +65,7 @@ dependencies {
     testImplementation project(':libtesting-navigation-util')
     testImplementation project(':libtesting-dispatchers')
     testImplementation libs.androidXLifecycleTesting
-    apply from: "$rootDir/gradle/unit-testing-dependencies.gradle"
+    apply plugin: 'com.mapbox.navigation.unit-testing'
     // instrumentation tests
     androidTestImplementation project(':libtesting-ui')
     androidTestImplementation libs.testRunner

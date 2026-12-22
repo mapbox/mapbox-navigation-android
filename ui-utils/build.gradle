@@ -46,7 +46,7 @@ dependencies {
     implementation libs.androidXLifecycleRuntime
     implementation(libs.androidXDataStore)
 
-    apply from: "../gradle/unit-testing-dependencies.gradle"
+    apply plugin: 'com.mapbox.navigation.unit-testing'
     testImplementation(project(':libtesting-utils'))
     testImplementation project(':libtesting-navigation-util')
     testImplementation libs.androidXLifecycleTesting

@@ -39,7 +39,7 @@ dependencies {
 
     implementation libs.coroutinesAndroid
 
-    apply from: "../gradle/unit-testing-dependencies.gradle"
+    apply plugin: 'com.mapbox.navigation.unit-testing'
 }
 
 apply from: "../gradle/track-public-apis.gradle"
