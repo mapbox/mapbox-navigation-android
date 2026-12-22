@@ -30,3 +30,11 @@ include ':app-tests-wrapper',
 
 // Gradle plugins shared with the root build (put on the classpath by build.gradle).
 includeBuild("build-logic")
+
+// Lint checks that ship inside the base AAR. The module is kept outside this folder, and is part
+// of the build only where its sources are present.
+def mapboxThreadLintRulesDir = new File(settingsDir, '../mapbox-thread-lint-rules')
+if (mapboxThreadLintRulesDir.isDirectory()) {
+    include ':mapbox-thread-lint-rules'
+    project(':mapbox-thread-lint-rules').projectDir = mapboxThreadLintRulesDir.canonicalFile
+}
