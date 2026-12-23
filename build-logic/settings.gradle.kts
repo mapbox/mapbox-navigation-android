@@ -3,3 +3,12 @@
 // build would not do. The root build scripts put it on their classpath as
 // com.mapbox.navigation.gradle:build-logic.
 rootProject.name = "build-logic"
+
+dependencyResolutionManagement {
+    versionCatalogs {
+        // The SDK's catalog: the plugins compile against the plugin versions the builds load.
+        create("libs") {
+            from(files("../gradle/libs.versions.toml"))
+        }
+    }
+}

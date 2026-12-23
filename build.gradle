@@ -90,10 +90,10 @@ allprojects {
 
 subprojects {
   apply plugin: 'idea'
-  apply from: "${rootDir}/gradle/dependency-updates.gradle"
+  apply plugin: 'com.mapbox.navigation.dependency-updates'
   apply from: "${rootDir}/gradle/checkstyle.gradle"
   apply plugin: 'com.mapbox.navigation.detekt'
-  apply from: "${rootDir}/gradle/ci-abi-filters.gradle"
+  apply plugin: 'com.mapbox.navigation.ci-abi-filters'
   apply from: "${rootDir}/gradle/mapbox-ndk.gradle.kts"
 
   // Inlined rather than kept in gradle/dependencies-graph.gradle: that script needed

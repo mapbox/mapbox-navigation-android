@@ -6,7 +6,16 @@ plugins {
 group = "com.mapbox.navigation.gradle"
 
 repositories {
+    google()
     mavenCentral()
+    gradlePluginPortal()
+}
+
+dependencies {
+    // Compile-time only: build-logic shares the root build scripts' buildscript classpath, so at
+    // run time the plugins use the AGP and versions plugin the builds already load.
+    compileOnly(libs.androidGradlePlugin)
+    compileOnly(libs.dependencyUpdatesPlugin)
 }
 
 gradlePlugin {
@@ -22,6 +31,14 @@ gradlePlugin {
         create("unitTesting") {
             id = "com.mapbox.navigation.unit-testing"
             implementationClass = "com.mapbox.navigation.gradle.UnitTestingPlugin"
+        }
+        create("ciAbiFilters") {
+            id = "com.mapbox.navigation.ci-abi-filters"
+            implementationClass = "com.mapbox.navigation.gradle.CiAbiFiltersPlugin"
+        }
+        create("dependencyUpdates") {
+            id = "com.mapbox.navigation.dependency-updates"
+            implementationClass = "com.mapbox.navigation.gradle.DependencyUpdatesPlugin"
         }
     }
 }
