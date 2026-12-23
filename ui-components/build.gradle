@@ -71,7 +71,6 @@ dokkaHtmlPartial {
     }
 }
 
-apply from: "$rootDir/gradle/track-public-apis.gradle"
-apply from: "$rootDir/gradle/jacoco.gradle"
-apply from: "$rootDir/gradle/kover.gradle"
+apply plugin: 'com.mapbox.navigation.track-public-apis'
+apply plugin: 'com.mapbox.navigation.jacoco'
 apply from: "$rootDir/gradle/publish.gradle"

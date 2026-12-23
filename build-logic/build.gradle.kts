@@ -40,5 +40,13 @@ gradlePlugin {
             id = "com.mapbox.navigation.dependency-updates"
             implementationClass = "com.mapbox.navigation.gradle.DependencyUpdatesPlugin"
         }
+        create("jacoco") {
+            id = "com.mapbox.navigation.jacoco"
+            implementationClass = "com.mapbox.navigation.gradle.JacocoReportsPlugin"
+        }
+        create("trackPublicApis") {
+            id = "com.mapbox.navigation.track-public-apis"
+            implementationClass = "com.mapbox.navigation.gradle.TrackPublicApisPlugin"
+        }
     }
 }

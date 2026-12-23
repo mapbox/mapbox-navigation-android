@@ -88,7 +88,6 @@ license = "0.8.80"
 # This dependency may be removed when we bump license version.
 kotlinHtmlJvm = "0.7.3"
 jacoco = "0.8.12"
-kover = "0.9.1"
 googleServices = "4.4.2"
 mapboxSdkVersions = "1.1.5"
 dokka = "1.9.20"
@@ -218,7 +217,6 @@ kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", ver
 dependencyUpdatesPlugin = { module = "com.github.ben-manes:gradle-versions-plugin", version.ref = "dependencyUpdates" }
 dependencyGraphPlugin = { module = "com.vanniktech:gradle-dependency-graph-generator-plugin", version.ref = "dependencyGraph" }
 jacocoCore = { module = "org.jacoco:org.jacoco.core", version.ref = "jacoco" }
-koverPlugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
 googleServicesPlugin = { module = "com.google.gms:google-services", version.ref = "googleServices" }
 licensePlugin = { module = "com.jaredsburrows:gradle-license-plugin", version.ref = "license" }
 # Used by license. Add this dependency explicitly,

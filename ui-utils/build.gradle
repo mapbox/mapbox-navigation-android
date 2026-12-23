@@ -53,7 +53,6 @@ dependencies {
     testImplementation libs.androidXArchCoreTesting
 }
 
-apply from: "../gradle/track-public-apis.gradle"
-apply from: "../gradle/jacoco.gradle"
-apply from: "../gradle/kover.gradle"
+apply plugin: 'com.mapbox.navigation.track-public-apis'
+apply plugin: 'com.mapbox.navigation.jacoco'
 apply from: "../gradle/publish.gradle"

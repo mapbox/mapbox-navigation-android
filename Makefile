@@ -123,6 +123,11 @@ core-unit-tests-jacoco:
 core-unit-tests-release-jacoco:
 	$(call run-gradle-tasks,$(CORE_MODULES),jacocoTestReleaseUnitTestReport)
 
+.PHONY: core-unit-tests-release
+.SILENT: core-unit-tests-release
+core-unit-tests-release:
+	$(call run-gradle-tasks,$(CORE_MODULES),testReleaseUnitTest)
+
 # Prepare core coverage
 .PHONY: prepare-core-coverage-reports
 .SILENT: prepare-core-coverage-reports
@@ -184,6 +189,11 @@ ui-unit-tests-jacoco:
 .SILENT: core-unit-tests-release-jacoco
 ui-unit-tests-release-jacoco:
 	$(call run-gradle-tasks,$(UI_MODULES),jacocoTestReleaseUnitTestReport)
+
+.PHONY: ui-unit-tests-release
+.SILENT: ui-unit-tests-release
+ui-unit-tests-release:
+	$(call run-gradle-tasks,$(UI_MODULES),testReleaseUnitTest)
 
 # Prepare ui coverage
 .PHONY: prepare-ui-coverage-reports
