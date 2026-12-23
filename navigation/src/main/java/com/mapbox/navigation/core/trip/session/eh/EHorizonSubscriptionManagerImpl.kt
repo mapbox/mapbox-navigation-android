@@ -131,14 +131,14 @@ internal class EHorizonSubscriptionManagerImpl(
 
     private fun setNavigatorObservers() {
         navigator.run {
-            setElectronicHorizonObserver(electronicHorizonObserver)
+            addElectronicHorizonObserver(electronicHorizonObserver)
             addRoadObjectsStoreObserver(roadObjectsStoreObserver)
         }
     }
 
     private fun removeNavigatorObservers() {
         navigator.run {
-            setElectronicHorizonObserver(null)
+            removeElectronicHorizonObserver(electronicHorizonObserver)
             removeRoadObjectsStoreObserver(roadObjectsStoreObserver)
         }
     }

@@ -167,11 +167,18 @@ interface MapboxNativeNavigator : MapboxNativeRerouteInterface {
     // EH
 
     /**
-     * Sets the Electronic Horizon observer
+     * Adds an Electronic Horizon observer.
      *
      * @param eHorizonObserver
      */
-    fun setElectronicHorizonObserver(eHorizonObserver: ElectronicHorizonObserver?)
+    fun addElectronicHorizonObserver(eHorizonObserver: ElectronicHorizonObserver)
+
+    /**
+     * Removes an Electronic Horizon observer added with [addElectronicHorizonObserver].
+     *
+     * @param eHorizonObserver
+     */
+    fun removeElectronicHorizonObserver(eHorizonObserver: ElectronicHorizonObserver)
 
     fun addRoadObjectsStoreObserver(roadObjectsStoreObserver: RoadObjectsStoreObserver)
 

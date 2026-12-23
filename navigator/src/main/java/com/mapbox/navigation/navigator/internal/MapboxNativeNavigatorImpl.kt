@@ -459,9 +459,17 @@ class MapboxNativeNavigatorImpl(
 
     // EH
 
-    override fun setElectronicHorizonObserver(eHorizonObserver: ElectronicHorizonObserver?) {
-        if (warnIfShutdown("setElectronicHorizonObserver")) return
-        navigator.setElectronicHorizonObserver(eHorizonObserver)
+    private val currentElectronicHorizonObservers = mutableListOf<ElectronicHorizonObserver>()
+    override fun addElectronicHorizonObserver(eHorizonObserver: ElectronicHorizonObserver) {
+        if (warnIfShutdown("addElectronicHorizonObserver")) return
+        currentElectronicHorizonObservers.add(eHorizonObserver)
+        navigator.addElectronicHorizonObserver(eHorizonObserver)
+    }
+
+    override fun removeElectronicHorizonObserver(eHorizonObserver: ElectronicHorizonObserver) {
+        if (warnIfShutdown("removeElectronicHorizonObserver")) return
+        navigator.removeElectronicHorizonObserver(eHorizonObserver)
+        currentElectronicHorizonObservers.remove(eHorizonObserver)
     }
 
     override fun addRoadObjectsStoreObserver(roadObjectsStoreObserver: RoadObjectsStoreObserver) {
@@ -517,7 +525,12 @@ class MapboxNativeNavigatorImpl(
     }
 
     private fun unregisterAllNativeNavigatorObservers() {
-        navigator.setElectronicHorizonObserver(null)
+        // Remove only the observers added through this navigator. The native navigator may be
+        // shared with native components that keep their own observers.
+        currentElectronicHorizonObservers.forEach {
+            navigator.removeElectronicHorizonObserver(it)
+        }
+        currentElectronicHorizonObservers.clear()
         currentNavigatorObservers.forEach {
             navigator.removeObserver(it)
         }

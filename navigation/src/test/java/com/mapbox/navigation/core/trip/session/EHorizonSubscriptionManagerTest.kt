@@ -75,7 +75,7 @@ class EHorizonSubscriptionManagerTest {
     fun `when register EHorizonObserver observers added to navigator`() {
         subscriptionManager.registerObserver(mockk())
 
-        verify(exactly = 1) { navigator.setElectronicHorizonObserver(any()) }
+        verify(exactly = 1) { navigator.addElectronicHorizonObserver(any()) }
         verify(exactly = 1) { navigator.addRoadObjectsStoreObserver(any()) }
     }
 
@@ -84,15 +84,15 @@ class EHorizonSubscriptionManagerTest {
         subscriptionManager.registerObserver(mockk())
         subscriptionManager.registerObserver(mockk())
 
-        verify(exactly = 1) { navigator.setElectronicHorizonObserver(any()) }
+        verify(exactly = 1) { navigator.addElectronicHorizonObserver(any()) }
         verify(exactly = 1) { navigator.addRoadObjectsStoreObserver(any()) }
     }
 
     @Test
-    fun `when unregister all EHorizonObservers nulls passed to navigator`() {
+    fun `when unregister all EHorizonObservers observers removed from navigator`() {
         subscriptionManager.unregisterAllObservers()
 
-        verify(exactly = 1) { navigator.setElectronicHorizonObserver(null) }
+        verify(exactly = 1) { navigator.removeElectronicHorizonObserver(any()) }
         verify(exactly = 1) { navigator.removeRoadObjectsStoreObserver(any()) }
     }
 
@@ -100,7 +100,7 @@ class EHorizonSubscriptionManagerTest {
     fun `when register and unregister EHorizonObserver navigator method called`() {
         val eHorizonObserverSlot = CapturingSlot<ElectronicHorizonObserver>()
         val roadObjectsStoreObserverSlot = CapturingSlot<RoadObjectsStoreObserver>()
-        every { navigator.setElectronicHorizonObserver(capture(eHorizonObserverSlot)) } just Runs
+        every { navigator.addElectronicHorizonObserver(capture(eHorizonObserverSlot)) } just Runs
         every { navigator.addRoadObjectsStoreObserver(capture(roadObjectsStoreObserverSlot)) } just
             Runs
         val observer: EHorizonObserver = mockk(relaxed = true)
@@ -109,12 +109,14 @@ class EHorizonSubscriptionManagerTest {
         subscriptionManager.unregisterObserver(observer)
 
         verify(exactly = 1) {
-            navigator.setElectronicHorizonObserver(eHorizonObserverSlot.captured)
+            navigator.addElectronicHorizonObserver(eHorizonObserverSlot.captured)
         }
         verify(exactly = 1) {
             navigator.addRoadObjectsStoreObserver(roadObjectsStoreObserverSlot.captured)
         }
-        verify(exactly = 1) { navigator.setElectronicHorizonObserver(null) }
+        verify(exactly = 1) {
+            navigator.removeElectronicHorizonObserver(eHorizonObserverSlot.captured)
+        }
         verify(exactly = 1) {
             navigator.removeRoadObjectsStoreObserver(roadObjectsStoreObserverSlot.captured)
         }
@@ -123,7 +125,7 @@ class EHorizonSubscriptionManagerTest {
     @Test
     fun `onRoadObjectEnter is called for all observers`() = runBlockingTest {
         val eHorizonObserverSlot = CapturingSlot<ElectronicHorizonObserver>()
-        every { navigator.setElectronicHorizonObserver(capture(eHorizonObserverSlot)) } just Runs
+        every { navigator.addElectronicHorizonObserver(capture(eHorizonObserverSlot)) } just Runs
         val firstObserver: EHorizonObserver = mockk(relaxed = true)
         val secondObserver: EHorizonObserver = mockk(relaxed = true)
 
@@ -139,7 +141,7 @@ class EHorizonSubscriptionManagerTest {
     @Test
     fun `onRoadObjectExit is called for all observers`() = runBlockingTest {
         val eHorizonObserverSlot = CapturingSlot<ElectronicHorizonObserver>()
-        every { navigator.setElectronicHorizonObserver(capture(eHorizonObserverSlot)) } just Runs
+        every { navigator.addElectronicHorizonObserver(capture(eHorizonObserverSlot)) } just Runs
         val firstObserver: EHorizonObserver = mockk(relaxed = true)
         val secondObserver: EHorizonObserver = mockk(relaxed = true)
         val thirdObserver: EHorizonObserver = mockk(relaxed = true)
@@ -158,7 +160,7 @@ class EHorizonSubscriptionManagerTest {
     @Test
     fun `onPositionUpdated is called for all observers`() = runBlockingTest {
         val eHorizonObserverSlot = CapturingSlot<ElectronicHorizonObserver>()
-        every { navigator.setElectronicHorizonObserver(capture(eHorizonObserverSlot)) } just Runs
+        every { navigator.addElectronicHorizonObserver(capture(eHorizonObserverSlot)) } just Runs
         val firstObserver: EHorizonObserver = mockk(relaxed = true)
         val secondObserver: EHorizonObserver = mockk(relaxed = true)
         val thirdObserver: EHorizonObserver = mockk(relaxed = true)

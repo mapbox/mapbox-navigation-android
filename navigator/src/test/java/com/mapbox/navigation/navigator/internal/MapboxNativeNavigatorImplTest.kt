@@ -15,6 +15,7 @@ import com.mapbox.navigator.AdasisFacadeHandleInterface
 import com.mapbox.navigator.ChangeLegCallback
 import com.mapbox.navigator.ChargingState
 import com.mapbox.navigator.ConfigHandle
+import com.mapbox.navigator.ElectronicHorizonObserver
 import com.mapbox.navigator.EventsMetadataInterface
 import com.mapbox.navigator.InputsServiceHandle
 import com.mapbox.navigator.MutableNavigatorSettings
@@ -146,13 +147,15 @@ class MapboxNativeNavigatorImplTest {
     @Test
     fun `shutdown cleans up resources and calls shutdown`() {
         val navigatorObserver = mockk<NavigatorObserver>(relaxed = true)
+        val eHorizonObserver = mockk<ElectronicHorizonObserver>(relaxed = true)
 
         navigatorImpl.addNavigatorObserver(navigatorObserver)
+        navigatorImpl.addElectronicHorizonObserver(eHorizonObserver)
         navigatorImpl.shutdown()
 
         verifyOrder {
             mockNavigator.reset(null)
-            mockNavigator.setElectronicHorizonObserver(null)
+            mockNavigator.removeElectronicHorizonObserver(eHorizonObserver)
             mockNavigator.removeObserver(navigatorObserver)
             mockRoadObjectStore.removeAllCustomRoadObjects()
             mockAdasisFacade.resetAdasisMessageCallback()
@@ -299,14 +302,29 @@ class MapboxNativeNavigatorImplTest {
     }
 
     @Test
-    fun `when navigator is shut down, setElectronicHorizonObserver logs warning and skips native call`() {
+    fun `when navigator is shut down, addElectronicHorizonObserver logs warning and skips native call`() {
         navigatorImpl.shutdown()
         clearMocks(mockNavigator, answers = false)
 
-        navigatorImpl.setElectronicHorizonObserver(null)
+        navigatorImpl.addElectronicHorizonObserver(mockk(relaxed = true))
 
         verify(exactly = 1) { loggingFrontend.logW(any(), LOG_CATEGORY) }
-        verify(exactly = 0) { mockNavigator.setElectronicHorizonObserver(any()) }
+        verify(exactly = 0) { mockNavigator.addElectronicHorizonObserver(any()) }
+    }
+
+    @Test
+    fun `shutdown removes only electronic horizon observers added through this navigator`() {
+        val added = mockk<ElectronicHorizonObserver>(relaxed = true)
+        val removed = mockk<ElectronicHorizonObserver>(relaxed = true)
+        navigatorImpl.addElectronicHorizonObserver(added)
+        navigatorImpl.addElectronicHorizonObserver(removed)
+        navigatorImpl.removeElectronicHorizonObserver(removed)
+        clearMocks(mockNavigator, answers = false)
+
+        navigatorImpl.shutdown()
+
+        verify(exactly = 1) { mockNavigator.removeElectronicHorizonObserver(added) }
+        verify(exactly = 0) { mockNavigator.removeElectronicHorizonObserver(removed) }
     }
 
     @Test
