@@ -1,8 +1,7 @@
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
-apply from: file("../gradle/testing-module-settings.gradle")
 
-group = project.ext.mapboxArtifactGroupId
+group = 'com.mapbox.testing'
 
 android {
     namespace 'com.mapbox.common.dispatchers.test'

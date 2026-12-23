@@ -48,5 +48,9 @@ gradlePlugin {
             id = "com.mapbox.navigation.track-public-apis"
             implementationClass = "com.mapbox.navigation.gradle.TrackPublicApisPlugin"
         }
+        create("publish") {
+            id = "com.mapbox.navigation.publish"
+            implementationClass = "com.mapbox.navigation.gradle.PublishPlugin"
+        }
     }
 }

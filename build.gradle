@@ -119,10 +119,9 @@ subprojects {
   }
 }
 
-apply from: "${rootDir}/gradle/kdoc-settings.gradle"
 
 dokkaHtmlMultiModule {
-  outputDirectory.set(kdocPath)
+  outputDirectory.set(layout.buildDirectory.dir("kdoc").get().asFile)
 }
 
 task clean(type: Delete) {

@@ -1,7 +1,7 @@
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 apply plugin: 'com.mapbox.navigation.ktlint'
-apply from: file("../gradle/artifact-settings.gradle")
+apply plugin: 'com.mapbox.navigation.publish'
 
 // for lint to correctly identify groupId
 group = project.ext.mapboxArtifactGroupId
@@ -42,5 +42,4 @@ dependencies {
 }
 
 apply plugin: 'com.mapbox.navigation.track-public-apis'
-apply from: "../gradle/publish.gradle"
 apply plugin: 'com.mapbox.navigation.jacoco'

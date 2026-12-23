@@ -3,9 +3,8 @@ apply plugin: 'kotlin-android'
 apply plugin: 'org.jetbrains.dokka'
 apply plugin: 'com.mapbox.navigation.ktlint'
 apply plugin: 'com.jaredsburrows.license'
-apply from: file("../gradle/testing-module-settings.gradle")
 
-group = project.ext.mapboxArtifactGroupId
+group = 'com.mapbox.testing'
 
 android {
     namespace 'com.mapbox.navigation.testing.router'
@@ -38,7 +37,7 @@ dependencies {
 }
 
 apply plugin: 'com.mapbox.navigation.track-public-apis'
-apply from: "../gradle/publish.gradle"
+apply plugin: 'com.mapbox.navigation.publish'
 apply plugin: 'com.mapbox.navigation.jacoco'
 
 dokkaHtmlPartial {

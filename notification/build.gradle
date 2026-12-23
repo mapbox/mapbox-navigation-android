@@ -43,5 +43,5 @@ dependencies {
 }
 
 apply plugin: 'com.mapbox.navigation.track-public-apis'
-apply from: "../gradle/publish.gradle"
+apply plugin: 'com.mapbox.navigation.publish'
 apply plugin: 'com.mapbox.navigation.jacoco'

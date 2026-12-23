@@ -5,8 +5,7 @@ apply plugin: 'org.jetbrains.dokka'
 apply plugin: 'com.jaredsburrows.license'
 apply plugin: 'com.mapbox.android.sdk.versions'
 apply plugin: 'com.mapbox.navigation.ktlint'
-apply from: file("$rootDir/gradle/artifact-settings.gradle")
-apply from: "$rootDir/gradle/kdoc-settings.gradle"
+apply plugin: 'com.mapbox.navigation.publish'
 
 version = project.ext.versionName
 group = project.ext.mapboxArtifactGroupId
@@ -73,4 +72,3 @@ dokkaHtmlPartial {
 
 apply plugin: 'com.mapbox.navigation.track-public-apis'
 apply plugin: 'com.mapbox.navigation.jacoco'
-apply from: "$rootDir/gradle/publish.gradle"

@@ -3,8 +3,7 @@ apply plugin: 'kotlin-android'
 apply plugin: 'org.jetbrains.dokka'
 apply plugin: 'com.jaredsburrows.license'
 apply plugin: 'com.mapbox.navigation.ktlint'
-apply from: "../gradle/kdoc-settings.gradle"
-apply from: file("../gradle/artifact-settings.gradle")
+apply plugin: 'com.mapbox.navigation.publish'
 
 // for lint to correctly identify groupId
 group = project.ext.mapboxArtifactGroupId
@@ -62,5 +61,4 @@ dokkaHtmlPartial {
 }
 
 apply plugin: 'com.mapbox.navigation.track-public-apis'
-apply from: "../gradle/publish.gradle"
 apply plugin: 'com.mapbox.navigation.jacoco'

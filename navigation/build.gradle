@@ -9,8 +9,7 @@ plugins {
 }
 
 apply plugin: 'com.mapbox.navigation.ktlint'
-apply from: file("../gradle/artifact-settings.gradle")
-apply from: "../gradle/kdoc-settings.gradle"
+apply plugin: 'com.mapbox.navigation.publish'
 
 version = project.ext.versionName
 group = project.ext.mapboxArtifactGroupId
@@ -95,4 +94,3 @@ dokkaHtmlPartial {
 
 apply plugin: 'com.mapbox.navigation.track-public-apis'
 apply plugin: 'com.mapbox.navigation.jacoco'
-apply from: "../gradle/publish.gradle"
