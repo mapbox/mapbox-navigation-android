@@ -52,5 +52,9 @@ gradlePlugin {
             id = "com.mapbox.navigation.publish"
             implementationClass = "com.mapbox.navigation.gradle.PublishPlugin"
         }
+        create("androidLibrary") {
+            id = "com.mapbox.navigation.android-library"
+            implementationClass = "com.mapbox.navigation.gradle.AndroidLibraryPlugin"
+        }
     }
 }

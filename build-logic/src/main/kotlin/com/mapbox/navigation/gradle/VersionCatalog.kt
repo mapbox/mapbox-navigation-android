@@ -12,7 +12,16 @@ import org.gradle.kotlin.dsl.getByType
  * extension yet.
  */
 internal fun Project.rootLibrary(alias: String): Provider<MinimalExternalModuleDependency> =
-    rootProject.extensions.getByType<VersionCatalogsExtension>()
-        .named("libs")
+    rootCatalog()
         .findLibrary(alias)
         .orElseThrow { IllegalStateException("No library '$alias' in gradle/libs.versions.toml") }
+
+/** A version from `gradle/libs.versions.toml`, read from the root project like [rootLibrary]. */
+internal fun Project.rootVersion(alias: String): String =
+    rootCatalog()
+        .findVersion(alias)
+        .orElseThrow { IllegalStateException("No version '$alias' in gradle/libs.versions.toml") }
+        .requiredVersion
+
+private fun Project.rootCatalog() =
+    rootProject.extensions.getByType<VersionCatalogsExtension>().named("libs")
