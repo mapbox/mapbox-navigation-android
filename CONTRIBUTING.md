@@ -12,7 +12,7 @@ If you want to contribute code:
 
 4. Pull requests are gladly accepted. If there are any changes that developers should be aware of, please update the [change log](CHANGELOG.md)
 
-5. Mapbox uses checkstyle and ktlint to enforce good code standards. Make sure to read the [codestyle setup](./docs/codestyle-setup.md). CI will fail if your PR contains any mistakes.
+5. Mapbox uses ktlint and detekt to enforce good code standards. Make sure to read the [codestyle setup](./docs/codestyle-setup.md). CI will fail if your PR contains any mistakes.
 
 6. All contributions require acceptance of the Mapbox ToS. For the full license terms, please see the Mapbox Terms of Service at https://www.mapbox.com/legal/tos/.
 

@@ -12,7 +12,7 @@ Mapbox uses proper codestyle files to enforce the same codestyle throughout the 
 - _./gradlew ktlint_ - run ktlint to check code-style
 - _./gradlew ktlintFormat_ - run ktlint and try to fix code-style issues. Return non-0 if cannot fix all issues
 
-## Configuring checkstyle.
+## Configuring the Java code style
 
 **For Mac**
 

@@ -90,7 +90,6 @@ allprojects {
 subprojects {
   apply plugin: 'idea'
   apply plugin: 'com.mapbox.navigation.dependency-updates'
-  apply from: "${rootDir}/gradle/checkstyle.gradle"
   apply plugin: 'com.mapbox.navigation.detekt'
   apply plugin: 'com.mapbox.navigation.ci-abi-filters'
   apply from: "${rootDir}/gradle/mapbox-ndk.gradle.kts"
