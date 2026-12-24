@@ -49,7 +49,7 @@ dependencies {
 
     // Ships the Navigation SDK lint checks (thread checks for @OnMapboxThread) inside the AAR,
     // so apps get them from any module that depends on base. The module is part of the build
-    // only where its sources are present, see settings.gradle.
+    // only where its sources are present, see settings.gradle.kts.
     if (findProject(":mapbox-thread-lint-rules") != null) {
         lintPublish(project(":mapbox-thread-lint-rules"))
     }
