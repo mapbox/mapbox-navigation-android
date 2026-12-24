@@ -1,27 +1,21 @@
-import org.jetbrains.dokka.gradle.DokkaTaskPartial
-
 plugins {
-    id("com.mapbox.navigation.android-library")
+    id("com.mapbox.navigation.sdk-library")
     alias(libs.plugins.kotlinSerialization)
-    id("org.jetbrains.dokka")
+    id("com.mapbox.navigation.dokka")
     id("com.jaredsburrows.license")
-    id("com.mapbox.android.sdk.versions")
-    id("com.mapbox.navigation.ktlint")
-    id("com.mapbox.navigation.publish")
+    id("com.mapbox.navigation.sdk-versions")
     id("com.mapbox.navigation.unit-testing")
+    id("com.mapbox.navigation.instrumentation-testing")
     id("com.mapbox.navigation.track-public-apis")
-    id("com.mapbox.navigation.jacoco")
 }
 
 val versionName: String by extra
-val mapboxArtifactGroupId: String by extra
-version = versionName
-group = mapboxArtifactGroupId
 
 android {
     namespace = "com.mapbox.navigation.core"
 
     buildFeatures {
+        // For the module's own fields below, not only for the SDK versions plugin.
         buildConfig = true
     }
 
@@ -44,7 +38,6 @@ dependencies {
     implementation(libs.mapboxSdkTurf)
     implementation(libs.mapboxSdkRefreshModels)
 
-    implementation(libs.kotlinStdLib)
     implementation(libs.kotlinSerialization)
     implementation(libs.coroutinesAndroid)
     implementation(libs.androidStartup)
@@ -61,18 +54,7 @@ dependencies {
     androidTestImplementation(project(":libtesting-ui"))
 }
 
-val kdocPath: File by extra
-
-tasks.named<DokkaTaskPartial>("dokkaHtmlPartial") {
-    outputDirectory.set(kdocPath)
-    moduleName.set("Core")
-    dokkaSourceSets {
-        configureEach {
-            reportUndocumented.set(true)
-            perPackageOption {
-                matchingRegex.set("com.mapbox.navigation.core.internal.*")
-                suppress.set(true)
-            }
-        }
-    }
+navigationDokka {
+    moduleName = "Core"
+    suppressedPackages = "com.mapbox.navigation.core.internal.*"
 }

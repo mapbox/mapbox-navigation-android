@@ -18,5 +18,5 @@ dependencies {
     implementation(libs.mockk)
     api(libs.equalsVerifier)
     api(libs.toStringVerifier)
-    implementation("org.json:json:20210307")
+    implementation(libs.orgJson)
 }

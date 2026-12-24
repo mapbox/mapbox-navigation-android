@@ -16,6 +16,10 @@ dependencies {
     api(libs.barista) {
         exclude(group = "org.jetbrains.kotlin")
         exclude(group = "androidx.annotation")
+        // The full Checker Framework jar (via espresso-contrib's accessibility test framework)
+        // bundles the checker-qual annotations, which Guava also brings: duplicate classes in a
+        // test APK that gets both.
+        exclude(group = "org.checkerframework", module = "checker")
     }
     api(libs.androidXConstraintLayout)
     api(libs.mockwebserver)

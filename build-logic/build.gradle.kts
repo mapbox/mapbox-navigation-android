@@ -13,9 +13,10 @@ repositories {
 
 dependencies {
     // Compile-time only: build-logic shares the root build scripts' buildscript classpath, so at
-    // run time the plugins use the AGP and versions plugin the builds already load.
+    // run time the plugins use the AGP, versions and Dokka plugins the builds already load.
     compileOnly(libs.androidGradlePlugin)
     compileOnly(libs.dependencyUpdatesPlugin)
+    compileOnly(libs.dokkaPlugin)
 }
 
 gradlePlugin {
@@ -55,6 +56,26 @@ gradlePlugin {
         create("androidLibrary") {
             id = "com.mapbox.navigation.android-library"
             implementationClass = "com.mapbox.navigation.gradle.AndroidLibraryPlugin"
+        }
+        create("dokka") {
+            id = "com.mapbox.navigation.dokka"
+            implementationClass = "com.mapbox.navigation.gradle.DokkaPlugin"
+        }
+        create("sdkVersions") {
+            id = "com.mapbox.navigation.sdk-versions"
+            implementationClass = "com.mapbox.navigation.gradle.SdkVersionsPlugin"
+        }
+        create("compose") {
+            id = "com.mapbox.navigation.compose"
+            implementationClass = "com.mapbox.navigation.gradle.ComposePlugin"
+        }
+        create("instrumentationTesting") {
+            id = "com.mapbox.navigation.instrumentation-testing"
+            implementationClass = "com.mapbox.navigation.gradle.InstrumentationTestingPlugin"
+        }
+        create("sdkLibrary") {
+            id = "com.mapbox.navigation.sdk-library"
+            implementationClass = "com.mapbox.navigation.gradle.SdkLibraryPlugin"
         }
     }
 }

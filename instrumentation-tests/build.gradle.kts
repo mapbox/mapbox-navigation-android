@@ -8,6 +8,7 @@ plugins {
     id("kotlin-android")
     id("com.mapbox.maps.token")
     id("com.mapbox.navigation.ktlint")
+    id("com.mapbox.navigation.instrumentation-testing")
 }
 
 val nroDefault = findProperty("nroDefault")?.toString() ?: "false"
@@ -26,13 +27,8 @@ android {
         minSdk = libs.versions.minSdkVersion.get().toInt()
         targetSdk = libs.versions.targetSdkVersion.get().toInt()
         versionCode = 1
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
         vectorDrawables.useSupportLibrary = true
-    }
-
-    testOptions {
-        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
     buildFeatures {
@@ -74,27 +70,15 @@ dependencies {
     androidTestImplementation(project(":libtesting-ui"))
     androidTestImplementation(project(":libtesting-navigation-core-utils"))
     androidTestImplementation(project(":libtesting-router"))
-    androidTestImplementation(libs.testRunner)
     androidTestImplementation(libs.mapboxNavigator)
     androidTestImplementation(libs.mapboxOfflineSearch)
-    androidTestUtil(libs.testOrchestrator)
     implementation(project(":libtesting-resources"))
-
-    // Kotlin support
-    implementation(libs.kotlinStdLib)
 
     // Coroutines
     implementation(libs.coroutinesAndroid)
 
     // Support libraries
-    implementation(libs.androidXCore)
-    implementation(libs.materialDesign)
-    implementation(libs.androidXAppCompat)
-    implementation(libs.androidXCardView)
-    implementation(libs.androidXConstraintLayout)
-    implementation(libs.androidXFragment)
-    implementation(libs.androidXLifecycleLivedata)
-    implementation(libs.androidXLifecycleRuntime)
+    implementation(libs.bundles.appSupportLibraries)
 
     implementation(libs.gmsLocation)
 }

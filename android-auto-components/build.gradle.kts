@@ -1,19 +1,10 @@
-import org.jetbrains.dokka.gradle.DokkaTaskPartial
-
 plugins {
-    id("com.mapbox.navigation.android-library")
-    id("org.jetbrains.dokka")
-    id("com.mapbox.navigation.ktlint")
+    id("com.mapbox.navigation.sdk-library")
+    id("com.mapbox.navigation.dokka")
     id("com.mapbox.navigation.track-public-apis")
-    id("com.mapbox.navigation.jacoco")
-    id("com.mapbox.navigation.publish")
     id("com.mapbox.navigation.unit-testing")
+    id("com.mapbox.navigation.instrumentation-testing")
 }
-
-val versionName: String by extra
-val mapboxArtifactGroupId: String by extra
-version = versionName
-group = mapboxArtifactGroupId
 
 android {
     namespace = "com.mapbox.navigation.ui.androidauto"
@@ -21,10 +12,6 @@ android {
     defaultConfig {
         testApplicationId = "com.mapbox.navigation.extensions.test"
         minSdk = libs.versions.carMinSdkVersion.get().toInt()
-    }
-
-    testOptions {
-        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 }
 
@@ -46,26 +33,19 @@ dependencies {
     testImplementation(libs.androidXLifecycleTesting)
     // instrumentation tests
     androidTestImplementation(project(":libtesting-ui"))
-    androidTestImplementation(libs.testRunner)
     androidTestImplementation(libs.testRules)
     androidTestImplementation(libs.androidxTestCore)
     androidTestImplementation(libs.mockkAndroid)
-    androidTestUtil(libs.testOrchestrator)
+    constraints {
+        // mockk-android generates the classes of its mocks with dexmaker at run time. Before 2.28.3
+        // dexmaker leaves the dex files it writes writable, and Android 14+ refuses to load those.
+        androidTestImplementation(libs.dexmaker)
+    }
 }
 
-val kdocPath: File by extra
-
-tasks.named<DokkaTaskPartial>("dokkaHtmlPartial") {
-    outputDirectory.set(kdocPath)
-    moduleName.set("Android Auto Components")
-    dokkaSourceSets {
-        configureEach {
-            // Not every public declaration of this module is documented yet.
-            reportUndocumented.set(false)
-            perPackageOption {
-                matchingRegex.set("com.mapbox.navigation.ui.androidauto.internal.*")
-                suppress.set(true)
-            }
-        }
-    }
+navigationDokka {
+    moduleName = "Android Auto Components"
+    suppressedPackages = "com.mapbox.navigation.ui.androidauto.internal.*"
+    // Not every public declaration of this module is documented yet.
+    reportUndocumented = false
 }

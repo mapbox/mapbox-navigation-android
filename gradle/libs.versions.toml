@@ -28,9 +28,6 @@ mapboxSdkServices = "7.10.1"
 mapboxSdkGson = "0.0.4"
 mapboxBaseAndroid = "0.12.0"
 mapboxPlatformAnnotations = "0.3.0"
-# The Voice SDK snapshot mapgpt-showcase-app is written against. Not one of the five versions above,
-# so release tooling doesn't update it: newer Voice SDK versions changed the API the app uses.
-mapboxVoiceSdk = "24.13.0-SNAPSHOT-04-29--13-54.git-29f7584"
 androidXActivity = "1.7.1"
 androidXActivityCompose = "1.9.2"
 androidXLifecycle = "2.4.0"
@@ -47,10 +44,12 @@ cardViewVersion = "1.0.0"
 materialDesignVersion = "1.1.0"
 compose = "1.4.2"
 composeCompiler = "1.3.2"
+composeBom = "2024.06.00"
 junit = "4.12"
 constraintLayout = "1.1.3"
 mockito = "2.23.4"
 mockkVersion = "1.12.1"
+dexmaker = "2.28.6"
 leakCanaryVersion = "2.9.1"
 commonsIO = "2.6"
 robolectric = "4.15.1"
@@ -74,6 +73,7 @@ kaspresso = "1.5.3"
 microbenchmark = "1.2.4"
 equalsVerifier = "3.15.8"
 toStringVerifier = "1.4.8"
+orgJson = "20210307"
 kotlinDateTime = "0.4.1"
 kotlinSerialization = "1.3.1"
 coilVersion = "2.4.0"
@@ -128,7 +128,7 @@ mapboxAnnotations = { module = "com.mapbox.base:annotations", version.ref = "map
 mapboxAnnotationsProcessor = { module = "com.mapbox.base:annotations-processor", version.ref = "mapboxBaseAndroid" }
 mapboxAndroidCommon = { module = "com.mapbox.base:common", version.ref = "mapboxBaseAndroid" }
 mapboxLogger = { module = "com.mapbox.common:logger", version.ref = "mapboxBaseAndroid" }
-mapboxVoiceSdk = { module = "com.mapbox.voicesdk:voicesdk", version.ref = "mapboxVoiceSdk" }
+mapboxVoiceSdk = { module = "com.mapbox.voicesdk:voicesdk", version.ref = "mapboxCommonNative" }
 
 # Kotlin
 kotlinStdLib = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
@@ -164,6 +164,9 @@ androidXCarApp = { module = "androidx.car.app:app", version.ref = "androidXCar" 
 # compose
 composeUi = { module = "androidx.compose.ui:ui", version.ref = "compose" }
 composeFoundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
+# Used as platform(libs.composeBom.get()): unlike platform() of the catalog provider, it endorses the
+# BOM's strict versions, as the string notation did (published in module.json).
+composeBom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 coilCompose = { module = "io.coil-kt:coil-compose", version.ref = "coilVersion" }
 
 # lifecycle
@@ -191,12 +194,15 @@ junit = { module = "junit:junit", version.ref = "junit" }
 mockito = { module = "org.mockito:mockito-core", version.ref = "mockito" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockkVersion" }
 mockkAndroid = { module = "io.mockk:mockk-android", version.ref = "mockkVersion" }
+dexmaker = { module = "com.linkedin.dexmaker:dexmaker", version.ref = "dexmaker" }
 commonsIO = { module = "commons-io:commons-io", version.ref = "commonsIO" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "mockwebserver" }
 androidxTestCore = { module = "androidx.test:core", version.ref = "androidxTestCore" }
 equalsVerifier = { module = "nl.jqno.equalsverifier:equalsverifier", version.ref = "equalsVerifier" }
 toStringVerifier = { module = "com.jparams:to-string-verifier", version.ref = "toStringVerifier" }
+# A real org.json for JVM unit tests; the one in android.jar is a stub.
+orgJson = { module = "org.json:json", version.ref = "orgJson" }
 
 # play services
 gmsLocation = { module = "com.google.android.gms:play-services-location", version.ref = "gmsLocation" }
@@ -251,6 +257,19 @@ mapboxNdkLibraries = [
     "mapboxNavSdkFullHdCpp",
     "mapboxNavSdkMcp",
     "mapboxMapGptExpAndroid",
+    "mapboxVoiceSdk",
+]
+
+# The support libraries the test and sample apps declare. Libraries list their own dependencies.
+appSupportLibraries = [
+    "androidXCore",
+    "materialDesign",
+    "androidXAppCompat",
+    "androidXCardView",
+    "androidXConstraintLayout",
+    "androidXFragment",
+    "androidXLifecycleLivedata",
+    "androidXLifecycleRuntime",
 ]
 
 [plugins]

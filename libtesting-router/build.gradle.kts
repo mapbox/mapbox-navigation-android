@@ -1,13 +1,8 @@
-import org.jetbrains.dokka.gradle.DokkaTaskPartial
-
 plugins {
-    id("com.mapbox.navigation.android-library")
-    id("org.jetbrains.dokka")
-    id("com.mapbox.navigation.ktlint")
+    id("com.mapbox.navigation.sdk-library")
+    id("com.mapbox.navigation.dokka")
     id("com.jaredsburrows.license")
     id("com.mapbox.navigation.track-public-apis")
-    id("com.mapbox.navigation.publish")
-    id("com.mapbox.navigation.jacoco")
 }
 
 group = "com.mapbox.testing"
@@ -29,18 +24,7 @@ dependencies {
     testImplementation(project(":libtesting-utils"))
 }
 
-val kdocPath: File by extra
-
-tasks.named<DokkaTaskPartial>("dokkaHtmlPartial") {
-    outputDirectory.set(kdocPath)
-    moduleName.set("Test Router")
-    dokkaSourceSets {
-        configureEach {
-            reportUndocumented.set(true)
-            perPackageOption {
-                matchingRegex.set("com.mapbox.navigation.testing.router.internal.*")
-                suppress.set(true)
-            }
-        }
-    }
+navigationDokka {
+    moduleName = "Test Router"
+    suppressedPackages = "com.mapbox.navigation.testing.router.internal.*"
 }

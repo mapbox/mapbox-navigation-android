@@ -19,8 +19,8 @@ import org.gradle.kotlin.dsl.getByType
  * Publishes an SDK library module: the `release` and `debug` Maven publications (with sources and
  * javadoc jars) under `com.mapbox.navigationcore`, and the SDK registry upload of `release`.
  *
- * Sets the extra properties the module scripts read: `mapboxArtifactGroupId`, `versionName`
- * (`VERSION_NAME`) and `kdocPath` (the Dokka output directory).
+ * Sets the module's project `group` and `version` (`VERSION_NAME`, also the `versionName` extra
+ * property for the scripts that put it in BuildConfig). A script can set another `group` after it.
  */
 class PublishPlugin : Plugin<Project> {
 
@@ -32,9 +32,9 @@ class PublishPlugin : Plugin<Project> {
         val artifact = ARTIFACTS.getValue(name)
         val artifactId = publishedArtifactId(name)
 
-        extra["mapboxArtifactGroupId"] = GROUP_ID
+        group = GROUP_ID
+        version = versionName
         extra["versionName"] = versionName
-        extra["kdocPath"] = layout.buildDirectory.dir("kdoc").get().asFile
 
         extensions.getByType<LibraryExtension>().publishing {
             singleVariant("debug") {
