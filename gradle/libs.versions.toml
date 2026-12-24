@@ -28,6 +28,9 @@ mapboxSdkServices = "7.10.1"
 mapboxSdkGson = "0.0.4"
 mapboxBaseAndroid = "0.12.0"
 mapboxPlatformAnnotations = "0.3.0"
+# The Voice SDK snapshot mapgpt-showcase-app is written against. Not one of the five versions above,
+# so release tooling doesn't update it: newer Voice SDK versions changed the API the app uses.
+mapboxVoiceSdk = "24.13.0-SNAPSHOT-04-29--13-54.git-29f7584"
 androidXActivity = "1.7.1"
 androidXActivityCompose = "1.9.2"
 androidXLifecycle = "2.4.0"
@@ -124,6 +127,7 @@ mapboxAnnotations = { module = "com.mapbox.base:annotations", version.ref = "map
 mapboxAnnotationsProcessor = { module = "com.mapbox.base:annotations-processor", version.ref = "mapboxBaseAndroid" }
 mapboxAndroidCommon = { module = "com.mapbox.base:common", version.ref = "mapboxBaseAndroid" }
 mapboxLogger = { module = "com.mapbox.common:logger", version.ref = "mapboxBaseAndroid" }
+mapboxVoiceSdk = { module = "com.mapbox.voicesdk:voicesdk", version.ref = "mapboxVoiceSdk" }
 
 # Kotlin
 kotlinStdLib = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
