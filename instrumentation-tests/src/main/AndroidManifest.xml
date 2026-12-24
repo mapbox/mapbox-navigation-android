@@ -25,6 +25,12 @@
         <activity android:name=".activity.BasicNavigationViewActivity" />
         <activity android:name=".activity.NavigationViewTestActivity" />
         <activity android:name=".activity.NavigationStateVisualizationActivity"/>
+
+        <!-- Set with -PmapboxThreadProvider, see instrumentation-tests/build.gradle. -->
+        <meta-data
+            android:name="com.mapbox.common.MapboxThreadProvider"
+            android:value="${mapboxThreadProvider}"
+            tools:node="replace" />
     </application>
 
 </manifest>

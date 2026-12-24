@@ -1,7 +1,6 @@
 package com.mapbox.navigation.instrumentation_tests.ui.routeline
 
 import android.location.Location
-import com.mapbox.common.dispatchers.SdkDispatchers
 import com.mapbox.navigation.base.options.NavigationOptions
 import com.mapbox.navigation.core.MapboxNavigation
 import com.mapbox.navigation.core.MapboxNavigationProvider
@@ -10,7 +9,8 @@ import com.mapbox.navigation.core.directions.session.RoutesUpdatedResult
 import com.mapbox.navigation.instrumentation_tests.activity.BasicNavigationViewActivity
 import com.mapbox.navigation.testing.ui.BaseTest
 import com.mapbox.navigation.testing.ui.utils.MapboxNavigationRule
-import com.mapbox.navigation.testing.ui.utils.runOnMainSync
+import com.mapbox.navigation.testing.ui.utils.coroutines.runOnSdkTestThread
+import com.mapbox.navigation.testing.ui.utils.coroutines.sdkTest
 import com.mapbox.navigation.testing.utils.location.MockLocationReplayerRule
 import com.mapbox.navigation.testing.utils.routes.RoutesProvider
 import com.mapbox.navigation.testing.utils.routes.requestMockRoutes
@@ -18,7 +18,6 @@ import com.mapbox.navigation.ui.maps.route.line.api.MapboxRouteLineApi
 import com.mapbox.navigation.ui.maps.route.line.api.MapboxRouteLineView
 import com.mapbox.navigation.ui.maps.route.line.model.MapboxRouteLineApiOptions
 import com.mapbox.navigation.ui.maps.route.line.model.MapboxRouteLineViewOptions
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,7 +50,7 @@ class AlternativeRouteSelectionTest : BaseTest<BasicNavigationViewActivity>(
 
     @Before
     fun setUp() {
-        runOnMainSync {
+        runOnSdkTestThread {
             mapboxNavigation = MapboxNavigationProvider.create(
                 NavigationOptions.Builder(activity)
                     .build(),
@@ -61,7 +60,9 @@ class AlternativeRouteSelectionTest : BaseTest<BasicNavigationViewActivity>(
 
     @After
     fun tearDown() {
-        MapboxNavigationProvider.destroy()
+        runOnSdkTestThread {
+            MapboxNavigationProvider.destroy()
+        }
     }
 
     @Test
@@ -75,7 +76,7 @@ class AlternativeRouteSelectionTest : BaseTest<BasicNavigationViewActivity>(
         val routeLineRoutesIsSet = CountDownLatch(1)
         val routeProgressCount = CountDownLatch(1)
 
-        runOnMainSync {
+        runOnSdkTestThread {
             // Create routes where an alternative is set to the primary route position.
             val updatedRoutes = routeLineApi.getNavigationRoutes().toMutableList()
             val alternative = updatedRoutes[1]
@@ -113,7 +114,7 @@ class AlternativeRouteSelectionTest : BaseTest<BasicNavigationViewActivity>(
     }
 
     private fun setupRouteWithAlternatives() {
-        runBlocking(SdkDispatchers.Main) {
+        sdkTest {
             val routes = mapboxNavigation.requestMockRoutes(
                 mockWebServerRule,
                 RoutesProvider.multiple_routes(context),
@@ -127,7 +128,7 @@ class AlternativeRouteSelectionTest : BaseTest<BasicNavigationViewActivity>(
 
     private fun verifyRouteLineIsUpdatedWithAlternatives() {
         val countDownLatch = CountDownLatch(1)
-        runOnMainSync {
+        runOnSdkTestThread {
             routeLineView = MapboxRouteLineView(
                 MapboxRouteLineViewOptions.Builder(activity).build(),
             )

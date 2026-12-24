@@ -29,6 +29,30 @@ android {
         versionCode = 1
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
         vectorDrawables.useSupportLibrary = true
+
+        // Thread that drives the Mapbox SDKs in the tests, set through the MapboxThreadProvider
+        // manifest meta-data. -PmapboxThreadProvider=one runs them on a dedicated background
+        // thread; the default keeps them on the main thread. The runner argument tells
+        // MapboxThreadProviderTest which thread a local run has to find.
+        val mapboxThreadProvider = findProperty("mapboxThreadProvider")?.toString() ?: "main"
+        manifestPlaceholders["mapboxThreadProvider"] = when (mapboxThreadProvider) {
+            "main" -> "com.mapbox.common.MainMapboxThreadProvider"
+            "one" -> "com.mapbox.common.OneMapboxThreadProvider"
+            else -> throw GradleException(
+                "Unknown mapboxThreadProvider '$mapboxThreadProvider', use 'main' or 'one'",
+            )
+        }
+        testInstrumentationRunnerArguments["mapboxThreadProvider"] = mapboxThreadProvider
+
+        // Thread the tests call the SDK from, which is the thread of the sdkTest block.
+        // -PsdkTestThread=mapbox calls it on the Mapbox thread; the default keeps the calls on
+        // the main thread, like an app that did not move them. Only a runner argument: the same
+        // APKs serve both.
+        val sdkTestThread = findProperty("sdkTestThread")?.toString() ?: "main"
+        if (sdkTestThread !in setOf("main", "mapbox")) {
+            throw GradleException("Unknown sdkTestThread '$sdkTestThread', use 'main' or 'mapbox'")
+        }
+        testInstrumentationRunnerArguments["sdkTestThread"] = sdkTestThread
     }
 
     buildFeatures {

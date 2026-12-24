@@ -7,7 +7,6 @@ import com.mapbox.api.directions.v5.models.DirectionsResponse
 import com.mapbox.api.directions.v5.models.DirectionsRoute
 import com.mapbox.api.directions.v5.models.RouteOptions
 import com.mapbox.bindgen.Value
-import com.mapbox.common.dispatchers.SdkDispatchers
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.MapboxMap
@@ -49,7 +48,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -745,7 +743,7 @@ class RouteLineLayersTest : BaseTest<BasicNavigationViewActivity>(
         }
 
         latch.await()
-        runBlocking(SdkDispatchers.Main) {
+        sdkTest {
             val primaryRouteVisibility = style.getLayer("mapbox-layerGroup-1-main")
                 ?.visibility
             val maskingRouteVisibility = style.getLayer("mapbox-masking-layer-main")

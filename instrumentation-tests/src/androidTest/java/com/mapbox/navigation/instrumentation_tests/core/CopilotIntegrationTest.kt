@@ -22,9 +22,9 @@ import com.mapbox.navigation.testing.ui.utils.coroutines.clearNavigationRoutesAn
 import com.mapbox.navigation.testing.ui.utils.coroutines.getSuccessfulResultOrThrowException
 import com.mapbox.navigation.testing.ui.utils.coroutines.requestRoutes
 import com.mapbox.navigation.testing.ui.utils.coroutines.routesUpdates
+import com.mapbox.navigation.testing.ui.utils.coroutines.runOnSdkTestThread
 import com.mapbox.navigation.testing.ui.utils.coroutines.sdkTest
 import com.mapbox.navigation.testing.ui.utils.coroutines.setNavigationRoutesAndAwaitError
-import com.mapbox.navigation.testing.ui.utils.runOnMainSync
 import com.mapbox.navigation.testing.utils.history.MapboxHistoryTestRule
 import com.mapbox.navigation.testing.utils.routes.MockRoute
 import com.mapbox.navigation.testing.utils.routes.RoutesProvider
@@ -58,7 +58,7 @@ class CopilotIntegrationTest : BaseTest<EmptyTestActivity>(EmptyTestActivity::cl
 
     @Before
     fun setUp() {
-        runOnMainSync {
+        runOnSdkTestThread {
             mapboxNavigation = MapboxNavigationProvider.create(
                 NavigationOptions.Builder(activity)
                     .build(),

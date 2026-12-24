@@ -13,9 +13,9 @@ import com.mapbox.navigation.testing.ui.BaseCoreNoCleanUpTest
 import com.mapbox.navigation.testing.ui.utils.MapboxNavigationRule
 import com.mapbox.navigation.testing.ui.utils.coroutines.routeProgressUpdates
 import com.mapbox.navigation.testing.ui.utils.coroutines.routesUpdates
+import com.mapbox.navigation.testing.ui.utils.coroutines.runOnSdkTestThread
 import com.mapbox.navigation.testing.ui.utils.coroutines.sdkTest
 import com.mapbox.navigation.testing.ui.utils.coroutines.setNavigationRoutesAndWaitForUpdate
-import com.mapbox.navigation.testing.ui.utils.runOnMainSync
 import com.mapbox.navigation.testing.utils.nro.assumeNotNROBecauseOfClientSideUpdate
 import com.mapbox.navigation.testing.utils.routes.RoutesProvider
 import com.mapbox.navigation.testing.utils.routes.requestMockRoutes
@@ -47,7 +47,7 @@ class ReplayRouteSessionTest : BaseCoreNoCleanUpTest() {
 
     @Before
     fun setUp() {
-        runOnMainSync {
+        runOnSdkTestThread {
             replayRouteSession = ReplayRouteSession()
             replayRouteSession.setOptions(
                 ReplayRouteSessionOptions.Builder().locationResetEnabled(false).build(),
@@ -57,7 +57,7 @@ class ReplayRouteSessionTest : BaseCoreNoCleanUpTest() {
 
     @After
     fun tearDown() {
-        runOnMainSync {
+        runOnSdkTestThread {
             if (::mapboxNavigation.isInitialized) {
                 replayRouteSession.onDetached(mapboxNavigation)
             }

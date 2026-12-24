@@ -8,7 +8,7 @@ import com.mapbox.navigation.core.MapboxNavigationProvider
 import com.mapbox.navigation.core.internal.extensions.retrieveNavigatorHandle
 import com.mapbox.navigation.testing.ui.BaseCoreNoCleanUpTest
 import com.mapbox.navigation.testing.ui.utils.MapboxNavigationRule
-import com.mapbox.navigation.testing.ui.utils.runOnMainSync
+import com.mapbox.navigation.testing.ui.utils.coroutines.runOnSdkTestThread
 import com.mapbox.navigator.NavigatorHandle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -32,20 +32,20 @@ class NavigatorInstanceReleaseTest : BaseCoreNoCleanUpTest() {
     fun nativeNavigatorThreadsDoNotAccumulateAcrossCreateDestroyLifecycles() {
         val cycles = 5
 
-        runOnMainSync { MapboxNavigationProvider.create(buildNavigationOptions()) }
+        runOnSdkTestThread { MapboxNavigationProvider.create(buildNavigationOptions()) }
         val threadCountWhileAlive = countNativeNavigatorThreads()
         assertTrue(
             "Expected NN-* threads to be present while a navigator instance is alive; " +
                 "found 0 — the thread-name prefix may have changed",
             threadCountWhileAlive > 0,
         )
-        runOnMainSync { MapboxNavigationProvider.destroy() }
+        runOnSdkTestThread { MapboxNavigationProvider.destroy() }
 
         repeat(cycles - 1) {
-            runOnMainSync {
+            runOnSdkTestThread {
                 MapboxNavigationProvider.create(buildNavigationOptions())
             }
-            runOnMainSync {
+            runOnSdkTestThread {
                 MapboxNavigationProvider.destroy()
             }
         }
@@ -65,7 +65,7 @@ class NavigatorInstanceReleaseTest : BaseCoreNoCleanUpTest() {
         // SDK components (e.g. HD controllers) may hold the handle after destroy.
         lateinit var navigationReference: WeakReference<MapboxNavigation>
         lateinit var navigatorHandle: NavigatorHandle
-        runOnMainSync {
+        runOnSdkTestThread {
             val navigation = MapboxNavigationProvider.create(buildNavigationOptions())
             navigationReference = WeakReference(navigation)
             navigatorHandle = navigation.retrieveNavigatorHandle()

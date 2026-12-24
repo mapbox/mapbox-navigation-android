@@ -2,6 +2,8 @@ package com.mapbox.navigation.testing.ui.utils.coroutines
 
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.test.platform.app.InstrumentationRegistry
+import com.mapbox.annotation.MapboxExperimental
 import com.mapbox.common.dispatchers.SdkDispatchers
 import com.mapbox.navigation.base.route.NavigationRoute
 import com.mapbox.navigation.core.MapboxNavigation
@@ -11,6 +13,7 @@ import com.mapbox.navigation.core.directions.session.RoutesObserver
 import com.mapbox.navigation.core.directions.session.RoutesUpdatedResult
 import com.mapbox.navigation.core.trip.session.NavigationSessionState
 import com.mapbox.navigation.core.trip.session.NavigationSessionStateObserver
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.TimeoutCancellationException
@@ -27,15 +30,69 @@ import kotlin.coroutines.resumeWithException
 const val DEFAULT_MAX_TIME_TO_UPDATE_ROUTE = 5_000L
 const val DEFAULT_TIMEOUT_FOR_SDK_TEST = 30_000L
 
+/**
+ * Instrumentation argument that names the thread the tests call the SDK from, for a whole test
+ * run: [SDK_TEST_THREAD_MAIN], also when the argument is absent, or [SDK_TEST_THREAD_MAPBOX].
+ * [sdkTest] and [runOnSdkTestThread] run their blocks on it.
+ */
+const val SDK_TEST_THREAD_ARGUMENT = "sdkTestThread"
+
+/**
+ * The Android main thread. When the Mapbox SDKs run on a dedicated thread, this is an app that
+ * did not move its calls to the Mapbox thread.
+ */
+const val SDK_TEST_THREAD_MAIN = "main"
+
+/**
+ * The Mapbox thread: the main thread by default, or the dedicated thread when the app is built
+ * with one. A block that touches views has to switch to the main thread for that.
+ */
+const val SDK_TEST_THREAD_MAPBOX = "mapbox"
+
+/**
+ * Runs [block] and waits for it, failing after [timeout].
+ *
+ * The block is where a test calls the SDK, so its thread is the thread an app would call the
+ * SDK from. A test run chooses it with [SDK_TEST_THREAD_ARGUMENT].
+ */
 fun sdkTest(
     timeout: Long = DEFAULT_TIMEOUT_FOR_SDK_TEST,
     block: suspend CoroutineScope.() -> Unit
 ) {
-    runBlocking(SdkDispatchers.Main.immediate) {
+    runBlocking(sdkTestDispatcher()) {
         withTimeout(timeout) {
             block()
         }
     }
+}
+
+/**
+ * Runs [block] on the thread [sdkTest] runs its block on, and waits for it. For code that calls
+ * the SDK outside of [sdkTest], such as a test rule.
+ */
+@OptIn(MapboxExperimental::class)
+fun runOnSdkTestThread(block: () -> Unit) {
+    when (sdkTestThread()) {
+        SDK_TEST_THREAD_MAPBOX -> runBlocking(SdkDispatchers.Mapbox.immediate) { block() }
+        else -> InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
+    }
+}
+
+@OptIn(MapboxExperimental::class)
+private fun sdkTestDispatcher(): CoroutineDispatcher =
+    when (sdkTestThread()) {
+        SDK_TEST_THREAD_MAPBOX -> SdkDispatchers.Mapbox.immediate
+        else -> SdkDispatchers.Main.immediate
+    }
+
+private fun sdkTestThread(): String {
+    val thread = InstrumentationRegistry.getArguments()
+        .getString(SDK_TEST_THREAD_ARGUMENT, SDK_TEST_THREAD_MAIN)
+    require(thread == SDK_TEST_THREAD_MAIN || thread == SDK_TEST_THREAD_MAPBOX) {
+        "Unknown $SDK_TEST_THREAD_ARGUMENT '$thread', " +
+            "use '$SDK_TEST_THREAD_MAIN' or '$SDK_TEST_THREAD_MAPBOX'"
+    }
+    return thread
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
