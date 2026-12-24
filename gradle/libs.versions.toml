@@ -111,6 +111,7 @@ mapboxSearch = { module = "com.mapbox.search:mapbox-search-android", version.ref
 mapboxOfflineSearch = { module = "com.mapbox.search:offline", version.ref = "mapboxSearch" }
 mapboxNavSdkCpp = { module = "com.mapbox.navsdk:sdk", version.ref = "mapboxNavSdkCpp" }
 mapboxNavSdkFullHdCpp = { module = "com.mapbox.navsdk:navsdk-hd", version.ref = "mapboxNavSdkCpp" }
+mapboxNavSdkMcp = { module = "com.mapbox.navsdk:mcp", version.ref = "mapboxNavSdkCpp" }
 mapboxMapGptExpAndroid = { module = "com.mapbox.mapgpt.experimental:mapgpt", version.ref = "mapboxCommonNative" }
 
 # mapbox
@@ -248,6 +249,7 @@ mapboxNdkLibraries = [
     "mapboxOfflineSearch",
     "mapboxNavSdkCpp",
     "mapboxNavSdkFullHdCpp",
+    "mapboxNavSdkMcp",
     "mapboxMapGptExpAndroid",
 ]
 
