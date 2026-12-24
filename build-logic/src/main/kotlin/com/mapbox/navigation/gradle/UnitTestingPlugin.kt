@@ -24,16 +24,15 @@ class UnitTestingPlugin : Plugin<Project> {
         }
 
         // In the SDK build the helpers are projects. A build that includes the SDK build refers to
-        // them by coordinates, which Gradle substitutes with those projects.
-        listOf("libtesting-utils", "libtesting-navigation-util")
-            .filter { it != name }
-            .forEach { helper ->
-                val dependency = if (rootProject.findProject(":$helper") != null) {
-                    dependencies.project(mapOf("path" to ":$helper"))
+        // them by their catalog coordinates, which Gradle substitutes with those projects.
+        mapOf("libtesting-utils" to "libtestingUtils", "libtesting-navigation-util" to "libtestingNavigationUtil")
+            .filterKeys { it != name }
+            .forEach { (helper, alias) ->
+                if (rootProject.findProject(":$helper") != null) {
+                    dependencies.add("testImplementation", dependencies.project(mapOf("path" to ":$helper")))
                 } else {
-                    dependencies.create("com.mapbox.testing:$helper")
+                    dependencies.addProvider("testImplementation", rootLibrary(alias))
                 }
-                dependencies.add("testImplementation", dependency)
             }
 
         listOf(

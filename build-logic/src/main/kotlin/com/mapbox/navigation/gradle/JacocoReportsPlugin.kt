@@ -24,7 +24,7 @@ class JacocoReportsPlugin : Plugin<Project> {
     override fun apply(project: Project): Unit = with(project) {
         pluginManager.apply("jacoco")
         extensions.configure<JacocoPluginExtension> {
-            toolVersion = "0.8.12"
+            toolVersion = rootVersion("jacoco")
         }
         tasks.withType<Test>().configureEach {
             extensions.configure<JacocoTaskExtension> {

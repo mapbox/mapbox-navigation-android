@@ -39,7 +39,7 @@ buildscript {
         classpath(libs.dokkaPlugin)
         classpath(libs.firebaseCrashlyticsPlugin)
         // Shared plugins, built from the included build-logic build.
-        classpath("com.mapbox.navigation.gradle:build-logic")
+        classpath(libs.buildLogic)
     }
 }
 

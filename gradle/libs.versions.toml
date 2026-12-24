@@ -79,6 +79,9 @@ kotlinSerialization = "1.3.1"
 coilVersion = "2.4.0"
 microsoftCognitiveSpeech = "1.34.0"
 lottie = "6.0.0"
+# Android lint API mapbox-thread-lint-rules compiles against. 30.4.x (AGP 7.4) is the newest whose
+# Kotlin metadata Kotlin 1.7 can read, and newer lint versions load checks built on it.
+androidLint = "30.4.2"
 
 # Gradle plugins. `kotlin` and `microbenchmark` above are shared with their libraries.
 androidGradlePlugin = "8.10.1"
@@ -167,6 +170,12 @@ composeFoundation = { module = "androidx.compose.foundation:foundation", version
 # Used as platform(libs.composeBom.get()): unlike platform() of the catalog provider, it endorses the
 # BOM's strict versions, as the string notation did (published in module.json).
 composeBom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+# Compose libraries whose version comes from the Compose BOM: declare them with platform(libs.composeBom.get()).
+composeBomFoundation = { module = "androidx.compose.foundation:foundation" }
+composeBomMaterial3 = { module = "androidx.compose.material3:material3" }
+composeBomUiTooling = { module = "androidx.compose.ui:ui-tooling" }
+composeBomUiToolingPreview = { module = "androidx.compose.ui:ui-tooling-preview" }
+composeBomUiTestJunit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 coilCompose = { module = "io.coil-kt:coil-compose", version.ref = "coilVersion" }
 
 # lifecycle
@@ -222,7 +231,39 @@ kotlinSerialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-js
 microsoftCognitiveSpeech = { module = "com.microsoft.cognitiveservices.speech:client-sdk", version.ref = "microsoftCognitiveSpeech" }
 lottie = { module = "com.airbnb.android:lottie-compose", version.ref = "lottie" }
 
+# Nav SDK modules of the public build, for the root build's modules and apps. No version: Gradle
+# substitutes the included public build's projects for these coordinates.
+androidAutoComponents = { module = "com.mapbox.navigationcore:android-auto-components" }
+base = { module = "com.mapbox.navigationcore:base" }
+driverNotification = { module = "com.mapbox.navigationcore:driver-notification" }
+libnavigationAndroid = { module = "com.mapbox.navigationcore:libnavigation-android" }
+navigation = { module = "com.mapbox.navigationcore:navigation" }
+navigator = { module = "com.mapbox.navigationcore:navigator" }
+tripdata = { module = "com.mapbox.navigationcore:tripdata" }
+uiComponents = { module = "com.mapbox.navigationcore:ui-components" }
+uiMaps = { module = "com.mapbox.navigationcore:ui-maps" }
+utils = { module = "com.mapbox.navigationcore:utils" }
+# Test helper modules of the public build, substituted the same way.
+libtestingDispatchers = { module = "com.mapbox.testing:libtesting-dispatchers" }
+libtestingNavigationBase = { module = "com.mapbox.testing:libtesting-navigation-base" }
+libtestingNavigationCoreUtils = { module = "com.mapbox.testing:libtesting-navigation-core-utils" }
+libtestingNavigationUtil = { module = "com.mapbox.testing:libtesting-navigation-util" }
+libtestingResources = { module = "com.mapbox.testing:libtesting-resources" }
+libtestingRouter = { module = "com.mapbox.testing:libtesting-router" }
+libtestingThirdparty = { module = "com.mapbox.testing:libtesting-thirdparty" }
+libtestingUi = { module = "com.mapbox.testing:libtesting-ui" }
+libtestingUtils = { module = "com.mapbox.testing:libtesting-utils" }
+
+# Android lint, for mapbox-thread-lint-rules
+androidLintApi = { module = "com.android.tools.lint:lint-api", version.ref = "androidLint" }
+androidLintChecks = { module = "com.android.tools.lint:lint-checks", version.ref = "androidLint" }
+androidLint = { module = "com.android.tools.lint:lint", version.ref = "androidLint" }
+androidLintTests = { module = "com.android.tools.lint:lint-tests", version.ref = "androidLint" }
+androidToolsTestutils = { module = "com.android.tools:testutils", version.ref = "androidLint" }
+
 # Gradle plugins
+# The shared plugins of mapbox-navigation-android/build-logic. No version: Gradle substitutes the included build.
+buildLogic = { module = "com.mapbox.navigation.gradle:build-logic" }
 androidGradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "androidGradlePlugin" }
 kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 dependencyUpdatesPlugin = { module = "com.github.ben-manes:gradle-versions-plugin", version.ref = "dependencyUpdates" }
